@@ -22,7 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&localStorage.frrMovimento!=='1')document.documentElement.classList.add('calmo')}catch(e){}</script>
 <link rel="icon" href="img/frr.png">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -142,7 +142,7 @@
   <div id="equipe">
     <h2 class="tit"><span class="apaga">Quem faz</span><span>acontecer</span></h2>
     <p class="sub">Toque na credencial para virar.</p>
-    <div class="turma"></div>
+    <div class="varal"><div class="turma"></div><div class="corre"><button type="button" aria-label="Pessoa anterior">←</button><div class="pontos"></div><button type="button" aria-label="Próxima pessoa">→</button></div></div>
   </div>
 </section>
 
@@ -162,24 +162,12 @@
 
 <section id="eventos">
   <h2 class="tit"><span class="apaga">Quando a casa</span><span>fica pequena</span></h2>
-  <div class="credenciais">
-    <div class="vaga"><article class="cred" data-balanca>
-      <img class="cordao" src="img/cordao_a.webp" alt="" draggable="false" loading="lazy">
-      <div class="cartao">
-        <video src="v/hd.mp4" poster="v/hd.jpg" muted loop playsinline preload="none"></video>
-        <div class="dados"><h3>H.D. Musical Camp</h3><p>O camp da FRR. De dia, conversa e troca olho no olho. De noite, som tocando.</p>
-          <a class="pilula" data-zap="Oi! Quero saber do próximo H.D. Musical Camp.">Quero ir no próximo</a></div>
-      </div>
-    </article></div>
-    <div class="vaga"><article class="cred" data-balanca>
-      <img class="cordao" src="img/cordao_b.webp" alt="" draggable="false" loading="lazy">
-      <div class="cartao">
-        <video src="v/front.mp4" poster="v/front.jpg" muted loop playsinline preload="none"></video>
-        <div class="dados"><h3>Front Camp #1</h3><p>Um dia inteiro no nosso estúdio, em 28 de novembro de 2026, com Torres, PrinceTheRich, MC Lipeh e Lazzaro.</p>
-          <a class="pilula" data-zap="Oi! Quero participar do próximo Front Camp.">Quero participar</a></div>
-      </div>
-    </article></div>
+  <div class="cena-show">
+    <div class="palco"><img src="img/palco.webp?v=12" alt="" loading="lazy"><div class="breu"></div><canvas class="halo" width="24" height="14"></canvas>
+      <div class="led"><video muted playsinline preload="none"></video><div class="letreiro" aria-hidden="true"></div></div><canvas class="feixes"></canvas></div>
+    <canvas class="galera"></canvas><canvas class="chuva"></canvas>
   </div>
+  <div class="programa"><div class="agenda"></div><div class="sobre" aria-live="polite"></div></div>
 </section>
 
 <section id="depoimento">
@@ -219,7 +207,8 @@
 </section>
 </main>
 <dialog id="cinema"><video controls playsinline></video><button type="button" aria-label="Fechar vídeo">✕</button></dialog>
-<script type="module" src="ui.js?v=11"></script>
-<script type="module" src="cena3d.js?v=11"></script>
+<script type="module" src="ui.js?v=12"></script>
+<script type="module" src="show.js?v=12"></script>
+<script type="module" src="cena3d.js?v=12"></script>
 </body>
 </html>

@@ -45,7 +45,7 @@ export const TIPOS = [['', 'Tudo'], ['Aprende aqui', 'Aprende aqui'], ['Processo
 // a história, em datas. Cada data tem um mural: linhas de peças [arquivo, proporção]; nada é cortado.
 // .mp4 usa o .jpg de mesmo nome como capa; { capa } vira a capa do lançamento com o vinil girando
 export const HISTORIA = [
-  { data: '28.11.25', nome: 'Nasce a FrontRow', texto: 'Em Pirituba, zona Oeste de São Paulo. Uma casa, um estúdio e a vontade de dar estrutura pra quem já tinha talento.', fundo: 'placa', mural: [[['q/placa.jpg', 1.25], ['h/ini2.mp4', .5625]]] },
+  { data: '28.11.25', nome: 'Nasce a FrontRow', texto: 'Em Pirituba, zona Oeste de São Paulo. Uma casa, um estúdio e a vontade de dar estrutura pra quem já tinha talento.', fundo: 'placa', mural: [[['h/ini3.mp4', .9005], ['h/ini2.mp4', .5625]]] },
   { data: '06.12.25', nome: 'H.D. Musical Camp', texto: 'Uma semana depois, já tinha camp: dias 6 e 7 de dezembro, com artistas e produtores no mesmo lugar, criando e trocando ideia.', fundo: 'hd', mural: [[['h/hd2.mp4', .5625], ['h/hd3.mp4', .5625], ['h/hd1.mp4', .5625]]] },
   { data: '13.06.26', nome: 'Parcela de Culpa', texto: 'ENIOCARLOZ, artista da casa, coloca a música na rua.', fundo: 'culpa', capa: 'c/culpa.jpg' },
   { data: '30.09.26', nome: 'Parte do Processo', texto: 'ENIOCARLOZ volta, agora com DANTASS.', fundo: 'processo', capa: 'c/processo.jpg' },
@@ -65,4 +65,10 @@ export const EQUIPE = [
   ['enzo', 'Zocks', 'Direção criativa', 'enzocksg', 'q/enzo.jpg'],
   ['gi', 'Higi', 'Direção de fotografia', 'gi.catarino', 'q/gi.jpg'],
   ['mosca', 'm0sca', 'Produção musical', 'prod.m0sca', 'f/mosca.jpg'],
+];
+
+// eventos no telão do palco: filmes em v/led_<id>.mp4 (feitos por palco/led.sh); cor = luz dos refletores
+export const EVENTOS = [
+  { id: 'fc', nome: 'Front Camp', quando: '28.11.26', tam: .092, letreiro: ['Front', 'Camp'], cor: [255, 120, 62], texto: 'Um dia inteiro no nosso estúdio, com Torres, PrinceTheRich, MC Lipeh e Lazzaro.', botao: 'Quero participar', zap: 'Oi! Quero participar do próximo Front Camp.' },
+  { id: 'hd', nome: 'H.D. Musical Camp', quando: '06 e 07.12.25', tam: .068, letreiro: ['H.D.', 'Musical Camp'], cor: [255, 190, 116], texto: 'O camp da FRR. De dia, conversa e troca olho no olho. De noite, som tocando.', botao: 'Quero ir no próximo', zap: 'Oi! Quero saber do próximo H.D. Musical Camp.' },
 ];

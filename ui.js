@@ -1,4 +1,4 @@
-import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=11';
+import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=12';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // quem desligou animações no aparelho vê a versão parada, com um botão para ligar
 const liga = $('#liga'), rotulo = () => {
@@ -38,14 +38,14 @@ const gotas = [...onda.children];
 
 // ---------- artistas ----------
 // [centro, topo, base] do corpo dentro de cada metade do vídeo (512x1120)
-const GIRA = { enio: [.4766, 64, 1088], mosca: [.5059, 64, 1080], torres: [.4922, 136, 1076], prince: [.4941, 114, 1072], lipeh: [.4668, 56, 1064], lazzaro: [.5117, 134, 1076], nill: [.5039, 46, 1049], ponce: [.5146, 29, 1051], enzo: [.4795, 61, 1085] };
+const GIRA = { enio: [.4766, 64, 1088], mosca: [.5059, 64, 1080], torres: [.4922, 136, 1076], prince: [.4941, 114, 1072], lipeh: [.4668, 56, 1064], lazzaro: [.5117, 134, 1076], nill: [.4951, 109, 1054], gi: [.4727, 62, 1087], ponce: [.5146, 29, 1051], enzo: [.4795, 61, 1085] };
 const cartas = $('#cartas');
 ARTISTAS.forEach(([id, nome, papel, r]) => {
   const d = document.createElement('div');
   d.className = 'carta'; d.dataset.id = id; d.style.setProperty('--r', r + 'deg');
   const cls = id === 'mosca' ? 'nome-c minus' : 'nome-c';
   const rotulo = nome.replace('0', '<span class="zero">0</span>'); // na Anton o zero parece a letra O
-  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp" alt="" loading="lazy">`
+  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp?v=12" alt="" loading="lazy">`
     : `<video class="cheio" src="m/${id}.mp4" poster="m/${id}.jpg" muted loop playsinline preload="none"></video>`;
   d.innerHTML = `<button type="button" aria-label="Virar o cartão de ${nome}">
     <span class="face frente"><img src="f/${id}.jpg" alt="${nome}" loading="lazy">
@@ -87,7 +87,7 @@ function virar(d) {
 function animar(d) {
   const id = d.dataset.id;
   filme = document.createElement('video');
-  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4`;
+  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4?v=12`;
   // alinha o boneco em movimento com o parado (mesmos pés, mesma altura)
   const [cx, topo, base] = GIRA[id], [chao, corpo] = d.closest('.cracha') ? [16.5, 64] : [8, 76], alt = corpo * 1120 / (base - topo);
   tela.style.height = alt + '%';
@@ -233,7 +233,7 @@ EQUIPE.forEach(([id, nome, faz, insta, foto], i) => {
         <span class="face frente"><span class="topo"><img src="img/wordmark.png" alt=""><em>Equipe</em></span>
           <span class="retrato"><img src="${foto}" alt="" loading="lazy" draggable="false"></span>
           <span class="quem"><b class="${cls}">${n}</b>${faz}<small>@${insta}</small></span></span>
-        <span class="face verso"><b class="${cls}">${n}</b><img class="boneco" src="d/${id}_sel.webp" alt="" loading="lazy" draggable="false"></span>
+        <span class="face verso"><b class="${cls}">${n}</b><img class="boneco" src="d/${id}_sel.webp?v=12" alt="" loading="lazy" draggable="false"></span>
       </button>
       <a class="insta" href="https://www.instagram.com/${insta}/" target="_blank" rel="noopener" aria-label="Instagram de ${nome}">Ver no Instagram ↗</a>
     </div></div>`;
@@ -242,6 +242,20 @@ EQUIPE.forEach(([id, nome, faz, insta, foto], i) => {
   c.firstElementChild.onclick = e => { if (!e.detail || Math.abs(e.clientX - x0) < 8) virar(c); };
   turma.append(d);
 });
+
+// celular: passar as credenciais com o dedo, pelas setas ou pelos pontos; o cordão balança junto
+const tGanchos = [...turma.children], tSetas = $$('.corre button'), tPontos = $('.pontos');
+tPontos.innerHTML = tGanchos.map(() => '<i></i>').join('');
+let turmaX = 0, turmaVel = 0, tQuem = -1;
+const vaiPara = i => { const g = tGanchos[lim(i, 0, tGanchos.length - 1)]; turma.scrollTo({ left: g.offsetLeft - (turma.clientWidth - g.offsetWidth) / 2, behavior: mov.calmo ? 'auto' : 'smooth' }); };
+const marcaTurma = () => {
+  turmaVel += turma.scrollLeft - turmaX; turmaX = turma.scrollLeft;
+  const m = turmaX + turma.clientWidth / 2, i = tGanchos.reduce((a, g, k) => Math.abs(g.offsetLeft + g.offsetWidth / 2 - m) < Math.abs(tGanchos[a].offsetLeft + tGanchos[a].offsetWidth / 2 - m) ? k : a, 0);
+  if (i === tQuem) return; tQuem = i;
+  [...tPontos.children].forEach((p, k) => p.classList.toggle('on', k === i)); tSetas[0].disabled = !i; tSetas[1].disabled = i === tGanchos.length - 1;
+};
+turma.addEventListener('scroll', marcaTurma, { passive: true }); marcaTurma();
+tSetas.forEach((b, i) => b.onclick = () => vaiPara(tQuem + (i ? 1 : -1)));
 
 // ---------- vídeos da casa ----------
 const rolo = $('.rolo');
@@ -322,7 +336,7 @@ const cred = $$('[data-balanca]').map((el, i) => {
   let x = null;
   el.addEventListener('pointerdown', e => x = e.clientX);
   el.addEventListener('pointermove', e => {
-    if (x !== null) { o.v += (e.clientX - x) * -.35; x = e.clientX; }
+    if (x !== null && e.pointerType === 'mouse') { o.v += (e.clientX - x) * -.35; x = e.clientX; }
     else if (e.pointerType === 'mouse') { o.v += e.movementX * -.05; o.gv += e.movementX * .5; }
   });
   addEventListener('pointerup', () => x = null); addEventListener('pointercancel', () => x = null);
@@ -422,9 +436,10 @@ function quadro(agora) {
     fala.style.transform = `translateY(${(1 - lim((p - .6) / .2)) * 40}px)`;
   }
 
+  const vt = lim(turmaVel, -50, 50); turmaVel = 0;
   if (!mov.calmo) for (const o of cred) {
     r = o.el.parentNode.getBoundingClientRect(); if (r.top > h || r.bottom < 0 || r.right < 0 || r.left > innerWidth) continue;
-    o.v += (-o.a * 26 - o.v * 1.5) * dt + lim(rol, -60, 60) * o.leve * (o.leve === 1 && o.i % 2 ? -.05 : .05);
+    o.v += (-o.a * 26 - o.v * 1.5) * dt + lim(rol, -60, 60) * o.leve * .05 + vt * .16;
     o.gv += (-o.g * 18 - o.gv * 1.7) * dt;
     o.bv += (-o.b * 60 - o.bv * 3.2 - o.v * 1.1) * dt; o.b = lim(o.b + o.bv * dt, -9, 9);   // o cartão atrasa um pouco em relação ao cordão
     o.a = lim(o.a + o.v * dt, -24 * o.leve, 24 * o.leve); o.g = lim(o.g + o.gv * dt, -32, 32);

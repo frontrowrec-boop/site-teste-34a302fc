@@ -211,8 +211,10 @@ canvas.gira{opacity:0}
 .datas .on,.datas .on:hover{background:var(--areia);color:#170d09}
 /* ---------- equipe: credenciais no cordão ---------- */
 #equipe{padding:clamp(90px,14vh,170px) 0 clamp(60px,9vh,110px);overflow:hidden}
-.turma{--u:clamp(34px,2.7vw,46px);position:relative;display:flex;justify-content:center;gap:clamp(12px,1.7vw,28px);margin-top:30px;padding:calc(var(--u)*1.1) var(--pad) 60px}
-.turma:before{content:"";position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*1.85);background:url(img/trelica.webp) 50% 0/auto 100% repeat-x}
+.turma{position:relative;display:flex;justify-content:center;gap:clamp(12px,1.7vw,28px);padding:calc(var(--u)*1.1) var(--pad) 60px}
+.varal{--u:clamp(34px,2.7vw,46px);position:relative;margin-top:30px}
+.corre{display:none}
+.varal:before{content:"";position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*1.85);background:url(img/trelica.webp) 50% 0/auto 100% repeat-x}
 .gancho{flex:0 1 250px;min-width:0}
 .turma .cordao{height:calc(var(--u)*6.3);margin-top:0}
 .cracha{position:relative;margin-top:calc(var(--u)*-.33 - 22px);transform-origin:50% 22px;transform:perspective(1100px) rotate(var(--b)) rotateY(var(--g))}
@@ -293,23 +295,41 @@ button:hover>.play{scale:1.12}
 #cinema video{display:block;max-width:92vw;max-height:86vh;border-radius:18px;background:#000}
 #cinema button{position:absolute;right:-8px;top:-18px;width:44px;height:44px;border-radius:50%;background:var(--o);color:#000;font-weight:700}
 
-/* ---------- eventos: credenciais penduradas ---------- */
-#eventos{overflow:hidden;padding-bottom:120px}
-/* --u = tamanho da treliça e do cordão; as contas seguem o desenho feito em blender/evento.py */
-.credenciais{--u:clamp(46px,4vw,58px);position:relative;display:flex;justify-content:center;gap:clamp(24px,6vw,110px);margin-top:34px;padding-top:calc(var(--u)*1.1)}
-.credenciais:before,.vaga:before{content:"";position:absolute;left:50%;top:0;width:100vw;translate:-50% 0;height:calc(var(--u)*1.85);background:url(img/trelica.webp) 50% 0/auto 100% repeat-x}
-.vaga{position:relative;width:min(400px,42vw)}
-.vaga:before{display:none}
-.cred{--a:0deg;--b:0deg;--g:0deg;position:relative;transform-origin:50% calc(var(--u)*.35);transform:rotate(var(--a));touch-action:pan-y;user-select:none}
+/* ---------- cordão das credenciais (contas seguem o desenho de blender/evento.py; --u = tamanho da treliça) ---------- */
+.cred{will-change:transform;--a:0deg;--b:0deg;--g:0deg;position:relative;transform-origin:50% calc(var(--u)*.35);transform:rotate(var(--a));user-select:none}
 .cordao{display:block;position:relative;z-index:2;height:calc(var(--u)*6.3);width:calc(var(--u)*1.6);margin:0 auto;clip-path:inset(0 0 calc(var(--u)*.33) 0);transform:perspective(900px) rotateY(calc(var(--g)*.45));pointer-events:none}
-.cartao{border-radius:28px;background:var(--areia);color:#170d09;padding:46px 16px 24px;position:relative;margin-top:calc(var(--u)*-.33 - 25px);transform-origin:50% 25px;transform:perspective(1100px) rotate(var(--b)) rotateY(var(--g));box-shadow:0 40px 60px rgba(60,22,8,.28)}
-.vaga:nth-child(2) .cartao{background:var(--terra);color:var(--ink)}
-.cartao:before{content:"";position:absolute;left:50%;top:18px;width:78px;height:14px;border-radius:9px;box-shadow:inset 0 2px 3px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.25);translate:-50% 0;background:#000}
-.cartao video{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:18px;pointer-events:none}
-.dados{padding:20px 8px 0;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.dados h3{font-size:clamp(34px,3.6vw,54px)}
-.dados p{font-weight:500}
-.vaga:first-child .pilula{background:#170d09;color:var(--ink)}
+
+/* ---------- eventos: o palco visto da primeira fileira ---------- */
+#eventos{overflow:hidden;padding-inline:0;padding-bottom:110px;background:#000}
+.cena-show{--l:max(108vw,150vh);position:relative;height:min(calc(var(--l)*.5),96vh);margin-top:10px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cena-show>*,.palco>*{position:absolute}
+.palco{left:calc(50% - var(--l)/2);top:calc(var(--l)*-.075);width:var(--l);aspect-ratio:16/9;transform-origin:50% 58%;will-change:transform}
+.palco>img,.breu,.feixes{inset:0;width:100%;height:100%}
+.breu{background:#000;opacity:.93}
+.halo{left:15%;top:22%;width:70%;height:76%;opacity:0;transition:opacity .6s;-webkit-mask:radial-gradient(closest-side,#000 35%,transparent);mask:radial-gradient(closest-side,#000 35%,transparent)}
+.led{left:27.5%;top:35.1%;width:45%;height:46.6%;background:#050302;overflow:hidden}
+.led video{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s}
+.ligado .led video,.calmo .led video{opacity:1}
+.letreiro{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#ecd8c9;color:#170d09;font:400 calc(var(--l)*var(--t,.08))/1.02 Anton,Impact,sans-serif;text-transform:uppercase;clip-path:inset(0 0 0 100%)}
+.letreiro span:nth-child(2){color:var(--o)}
+.letreiro span:nth-child(2):not(:only-child){white-space:nowrap}
+.letreiro.vai{animation:letreiro 1.9s cubic-bezier(.7,0,.2,1) both}
+.letreiro.vai span{animation:sobe3 .5s .28s cubic-bezier(.2,.8,.2,1) both}.letreiro.vai span+span{animation-delay:.38s}
+@keyframes letreiro{0%{clip-path:inset(0 100% 0 0)}22%,74%{clip-path:inset(0)}100%{clip-path:inset(0 0 0 100%)}}
+@keyframes sobe3{from{opacity:0;transform:translateY(40%) scaleY(1.5)}}
+.galera{--g:max(104vw,120vh);left:calc(50% - var(--g)/2);width:var(--g);aspect-ratio:2048/760;bottom:calc(var(--g)*-.125);transform-origin:50% 100%;pointer-events:none;will-change:transform}
+.chuva{inset:0;width:100%;height:100%;pointer-events:none}
+.cena-show:after{content:"";position:absolute;inset:auto 0 -2px;height:22%;background:linear-gradient(transparent,#000 92%);pointer-events:none}
+.programa{position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(280px,420px);justify-content:center;align-items:end;gap:30px clamp(40px,7vw,130px);padding:18px var(--pad) 0}
+.agenda{display:flex;gap:clamp(24px,3.4vw,60px)}
+.agenda button{text-align:left;color:#8d7364;padding:8px 0;transition:color .3s}
+.agenda small{display:block;font-size:15px;font-weight:500;margin-bottom:6px}
+.agenda b{display:block;font:400 clamp(34px,4vw,64px)/1.05 Anton,Impact,sans-serif;text-transform:uppercase;white-space:nowrap}
+.agenda i{display:block;height:4px;margin-top:14px;border-radius:4px;background:#2c1c15;overflow:hidden}
+.agenda u{display:block;height:100%;background:var(--o);transform:scaleX(0);transform-origin:0 50%}
+.agenda button:hover{color:#d9b7a3}.agenda [aria-pressed=true]{color:var(--ink)}
+.sobre{display:flex;flex-direction:column;align-items:flex-start;gap:18px;min-height:128px}
+.sobre p{font-weight:500}
 
 /* ---------- depoimento ---------- */
 #depoimento{display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:clamp(30px,6vw,110px);max-width:1360px;margin:0 auto;perspective:1400px}
@@ -389,18 +409,24 @@ footer a:hover{color:var(--ink)}
   .conto h3{font-size:9.6vw}.conto p{margin:8px auto 0;font-size:16px;line-height:1.45}.conto small{margin-top:8px}
   .tempo{margin-top:14px;gap:8px;padding:0 14px}
   .tempo>button{width:52px;height:52px}
-  .turma{--u:44px;justify-content:flex-start;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:17vw;padding-bottom:50px}
+  .varal{--u:44px}
+  .turma{justify-content:flex-start;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding-inline:17vw;padding-bottom:36px}
   .turma::-webkit-scrollbar{display:none}
-  .turma:before{position:sticky;left:-17vw;flex:none;width:100vw;margin:calc(var(--u)*-1.1) calc(-83vw - 16px) 0 -17vw}
+  .corre{display:flex;justify-content:center;align-items:center;gap:22px}
+  .corre button{width:52px;height:52px;border-radius:50%;background:var(--areia);color:#170d09;font-size:22px;font-weight:700;transition:opacity .25s}.corre button:disabled{opacity:.3}
+  .pontos{display:flex;gap:9px}.pontos i{width:9px;height:9px;border-radius:9px;background:var(--terra);transition:width .3s,background-color .3s}.pontos .on{width:28px;background:var(--o)}
   .gancho{flex:0 0 min(66vw,270px);scroll-snap-align:center}
   .cracha b{font-size:38px}
   .cena,.cena.deitada{aspect-ratio:auto;height:104vw;width:62vw}.cena.deitada{width:82vw}
   .filtros{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:8px;margin-top:28px}.filtros button{flex:none;font-size:15px;padding:12px 16px}
   .rolo{margin-top:22px}
   .rolo{scroll-snap-type:x proximity;scroll-padding:var(--pad);align-items:flex-end}.cena{scroll-snap-align:start}
-  .credenciais{flex-direction:column;align-items:center;gap:70px}
-  .vaga{width:min(340px,84vw)}
-  .vaga:nth-child(2){padding-top:calc(var(--u)*1.1)}.vaga:nth-child(2):before{display:block}
+  .cena-show{--l:208vw;height:134vw;margin-top:0}
+  .palco{top:-3vw}
+  .galera{--g:178vw;bottom:-16vw}
+  .programa{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:8px}
+  .agenda{gap:14px}.agenda button{flex:1 1 auto;min-width:0}.agenda b{font-size:6.7vw}.agenda small{font-size:13px}
+  .sobre{min-height:150px}.sobre .pilula{width:100%}
   #depoimento{grid-template-columns:minmax(0,1fr);text-align:center}
   #depoimento .tit{text-align:center;font-size:15.2vw}
   blockquote{margin-inline:auto}
