@@ -1,4 +1,4 @@
-import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=14';
+import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=15';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // quem desligou animações no aparelho vê a versão parada, com um botão para ligar
 const liga = $('#liga'), rotulo = () => {
@@ -45,7 +45,7 @@ ARTISTAS.forEach(([id, nome, papel, r]) => {
   d.className = 'carta'; d.dataset.id = id; d.style.setProperty('--r', r + 'deg');
   const cls = id === 'mosca' ? 'nome-c minus' : 'nome-c';
   const rotulo = nome.replace('0', '<span class="zero">0</span>'); // na Anton o zero parece a letra O
-  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp?v=14" alt="" loading="lazy">`
+  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp?v=15" alt="" loading="lazy">`
     : `<video class="cheio" src="m/${id}.mp4" poster="m/${id}.jpg" muted loop playsinline preload="none"></video>`;
   d.innerHTML = `<button type="button" aria-label="Virar o cartão de ${nome}">
     <span class="face frente"><img src="f/${id}.jpg" alt="${nome}" loading="lazy">
@@ -87,7 +87,7 @@ function virar(d) {
 function animar(d) {
   const id = d.dataset.id;
   filme = document.createElement('video');
-  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4?v=14`;
+  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4?v=15`;
   // alinha o boneco em movimento com o parado (mesmos pés, mesma altura)
   const [cx, topo, base] = GIRA[id], [chao, corpo] = d.closest('.cracha') ? [16.5, 64] : [8, 76], alt = corpo * 1120 / (base - topo);
   tela.style.height = alt + '%';
@@ -233,7 +233,7 @@ EQUIPE.forEach(([id, nome, faz, insta, foto], i) => {
         <span class="face frente"><span class="topo"><img src="img/logo.svg" alt=""><em>Equipe</em></span>
           <span class="retrato"><img src="${foto}" alt="" loading="lazy" draggable="false"></span>
           <span class="quem"><b class="${cls}">${n}</b>${faz}<small>@${insta}</small></span></span>
-        <span class="face verso"><b class="${cls}">${n}</b><img class="boneco" src="d/${id}_sel.webp?v=14" alt="" loading="lazy" draggable="false"></span>
+        <span class="face verso"><b class="${cls}">${n}</b><img class="boneco" src="d/${id}_sel.webp?v=15" alt="" loading="lazy" draggable="false"></span>
       </button>
       <a class="insta" href="https://www.instagram.com/${insta}/" target="_blank" rel="noopener" aria-label="Instagram de ${nome}">Ver no Instagram ↗</a>
     </div></div>`;
@@ -460,48 +460,103 @@ function quadro(agora) {
 }
 requestAnimationFrame(quadro);
 
-// ---------- a equipe junta no fim ----------
-// vídeo com a cor em cima e o recorte embaixo; toca uma vez por visita e para na foto
+// ---------- a equipe nas letras do fim ----------
+// x, y: ponto da imagem que encosta na letra (0 a 1). k: altura em relação à letra.
 {
-  const fim = $('#fim'), turma = $('.fotofinal'), cv = turma.querySelector('canvas'), g = cv.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true });
-  let v = null, naTela = false, bateu = false, quadro = 0;
+  const fim = $('#fim'), tit = $('#fim .tit'), galera = $('.nasletras'), botao = $('#fim .pilula');
+  const CAP = .865; // altura da maiúscula da Anton em relação ao corpo
+  const GENTE = [
+    { id: 'zocks', w: 274, h: 640, k: 1.1, x: .5, y: .6 },
+    { id: 'nill', w: 254, h: 640, k: 1.15, x: .459, y: .982 },
+    { id: 'ponce', w: 195, h: 640, k: 1.2, x: .965, y: .985, chao: 1 },
+    { id: 'higi', w: 210, h: 640, k: 1.2, x: .02, y: .985, chao: 1 },
+    { id: 'mosca', w: 222, h: 640, k: 1.2, x: .05, y: .41, chao: 1 }
+  ];
+  // a cena: um vídeo só, em cima as cores e embaixo o recorte. Cada peça: x, y, largura e altura no vídeo, ponto que encosta na letra, pontos por "em"
+  const CENA = { arq: 'd/equipe_letras.mp4?v=15', w: 1200, h: 838, p: {nill: [0, 0, 1200, 392, 41, 374, 293.33], zocks: [0, 392, 270, 446, 135, 262, 340], ponce: [270, 392, 340, 446, 318, 420, 340], higi: [610, 392, 365, 446, 48, 420, 340], mosca: [975, 392, 225, 446, 16, 178, 340]} };/*CENA*/
+  for (const p of GENTE) {
+    p.el = document.createElement('div'); p.el.className = 'bonequinho' + (p.chao ? ' chao' : '');
+    p.el.innerHTML = `<img src="d/fim/${p.id}.webp" alt="" width="${p.w}" height="${p.h}">`;
+    galera.append(p.el);
+  }
+  const palco = document.createElement('canvas'); palco.className = 'andando'; galera.append(palco);
+  const g = CENA.w ? palco.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true }) : null;
+  let filme = null, visto = -1, laco = 0, onde = {}, area = null, tocou = false;
+  // posição dentro da seção, sem contar as animações das letras
+  const lugar = e => { let x = 0, y = 0, n = e; while (n && n !== fim) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { x, y, w: e.offsetWidth, h: e.offsetHeight }; };
+  const poe = () => {
+    const L = $$('#fim .tit i').map(lugar), em = parseFloat(getComputedStyle(tit).fontSize), b = lugar(botao);
+    if (L.length < 18) return;
+    const base = l => l.y + l.h / 2 + em * CAP / 2, topo = l => base(l) - em * CAP;
+    const P = {
+      zocks: [L[2].x, topo(L[1])],
+      nill: [L[6].x + em * .3725, topo(L[6])],   // um pé em cada perna do M, com o vão no meio
+      ponce: [L[13].x + em * .02, base(L[13])],
+      higi: [L[17].x + L[17].w - em * .07, base(L[17])],
+      mosca: [b.x + b.w - b.h * .3, b.y]
+    };
+    for (const p of GENTE) {
+      const h = em * p.k, w = h * p.w / p.h, [x, y] = P[p.id];
+      p.el.style.cssText = `width:${w}px;height:${h}px;transform:translate(${x - w * p.x}px,${y - h * p.y}px)`;
+    }
+    if (!g) return;
+    onde = { ...P, nill: [L[0].x, topo(L[0])], em };   // no vídeo, o Nill é medido a partir do começo do A
+    const y0 = Math.max(0, topo(L[0]) - em * 1.6), y1 = Math.min(fim.offsetHeight, b.y + em * 1.1), dpr = Math.min(devicePixelRatio || 1, 2.5);
+    area = { y: y0, w: fim.offsetWidth, h: y1 - y0 };
+    const cw = Math.round(area.w * dpr), ch = Math.round(area.h * dpr);
+    palco.style.cssText = `top:${y0}px;width:${area.w}px;height:${area.h}px`;
+    if (palco.width !== cw || palco.height !== ch) { palco.width = cw; palco.height = ch; }
+    pinta(true);
+  };
+  let pr, uOnde, uPeca;
   if (g) {
     const sh = (t, src) => { const s = g.createShader(t); g.shaderSource(s, src); g.compileShader(s); return s; };
-    const pr = g.createProgram();
-    g.attachShader(pr, sh(g.VERTEX_SHADER, 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
-    g.attachShader(pr, sh(g.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D t;varying vec2 u;void main(){float y=clamp(u.y,.003,.997)*.5;vec3 c=texture2D(t,vec2(u.x,y)).rgb;float a=texture2D(t,vec2(u.x,y+.5)).r;a=smoothstep(.04,.97,a);gl_FragColor=vec4(min(c,vec3(a)),a);}'));
-    g.linkProgram(pr); g.useProgram(pr);
-    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
-    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
-    g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+    pr = g.createProgram();
+    g.attachShader(pr, sh(g.VERTEX_SHADER, 'attribute vec2 p;uniform vec4 onde,peca;varying vec2 u;void main(){u=peca.xy+p*peca.zw;vec2 q=onde.xy+p*onde.zw;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);}'));
+    g.attachShader(pr, sh(g.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D t;varying vec2 u;void main(){vec3 c=texture2D(t,vec2(u.x,u.y*.5)).rgb;float a=smoothstep(.08,.92,texture2D(t,vec2(u.x,u.y*.5+.5)).r);gl_FragColor=vec4(c*a,a);}'));
+    g.linkProgram(pr); g.useProgram(pr); uOnde = g.getUniformLocation(pr, 'onde'); uPeca = g.getUniformLocation(pr, 'peca');
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), g.STATIC_DRAW);
+    g.enableVertexAttribArray(0); g.vertexAttribPointer(g.getAttribLocation(pr, 'p'), 2, g.FLOAT, false, 0, 0);
     g.bindTexture(g.TEXTURE_2D, g.createTexture());
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+    for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v);
+    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
   }
-  const foto = () => { turma.classList.add('parada'); cancelAnimationFrame(quadro); v?.pause(); };
-  const pinta = () => {
-    if (v.readyState >= 2) { g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, v); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
-    if (!bateu && v.currentTime > 6.7) { bateu = true; fim.classList.add('flash'); }
-    if (!v.ended && !v.paused) quadro = requestAnimationFrame(pinta);
-  };
+  function pinta(jaTem) {
+    if (!g || !filme || filme.readyState < 2 || !area) return;
+    if (!jaTem && filme.currentTime === visto) return;
+    visto = filme.currentTime;
+    g.viewport(0, 0, palco.width, palco.height); g.clear(g.COLOR_BUFFER_BIT);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, filme);
+    for (const id in CENA.p) {
+      const [x, y, w, h, ax, ay, em] = CENA.p[id], e = onde.em / em, [px, py] = onde[id];
+      g.uniform4f(uPeca, (x + .5) / CENA.w, (y + .5) / CENA.h, (w - 1) / CENA.w, (h - 1) / CENA.h);
+      g.uniform4f(uOnde, (px - ax * e) / area.w, (py - area.y - ay * e) / area.h, w * e / area.w, h * e / area.h);
+      g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+    }
+  }
+  const roda = () => { pinta(); laco = filme.ended || filme.paused ? 0 : requestAnimationFrame(roda); };
+  const foto = () => { filme?.pause(); galera.className = 'nasletras'; };   // sem movimento: todo mundo já na pose
   const carrega = () => {
-    if (v || !g || mov.calmo) return;
-    v = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; v.src = 'd/turma.mp4?v=14';
-    v.onplaying = () => { cancelAnimationFrame(quadro); pinta(); }; v.onended = pinta; v.onerror = foto;
+    if (filme || !g) return;
+    filme = document.createElement('video'); filme.muted = filme.playsInline = true; filme.preload = 'auto'; filme.src = CENA.arq;
+    filme.onended = () => { pinta(true); galera.classList.add('parou'); };
+    filme.onerror = () => { filme = null; foto(); };
   };
   const cena = () => {
     if (!g || mov.calmo) return foto();
-    carrega(); bateu = false; fim.classList.remove('flash'); turma.classList.remove('parada');
-    g.clear(g.COLOR_BUFFER_BIT); v.currentTime = 0; v.play().catch(e => { if (e.name !== 'AbortError') foto(); });
+    carrega(); tocou = true; galera.className = 'nasletras anda'; cancelAnimationFrame(laco);
+    filme.currentTime = 0;
+    filme.play().then(() => { laco = requestAnimationFrame(roda); }).catch(foto);
   };
-  turma.onclick = cena;
-  addEventListener('movimento', () => { if (mov.calmo) foto(); else if (naTela) cena(); });
-  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { carrega(); if (v) o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(fim);
-  new IntersectionObserver(es => {
-    const r = es[es.length - 1].intersectionRatio;
-    if (r > .6 && !naTela) { naTela = true; cena(); }
-    else if (!r && naTela) { naTela = false; v?.pause(); }
-  }, { threshold: [0, .6] }).observe(turma);
-  if (g && !mov.calmo) turma.classList.remove('parada');
+  if (g) {
+    if (!mov.calmo) galera.classList.add('anda');
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !mov.calmo) carrega(); }, { rootMargin: '120% 0px' }).observe(tit);
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) { tocou = false; filme?.pause(); if (!mov.calmo) { g.clear(g.COLOR_BUFFER_BIT); galera.className = 'nasletras anda'; } }
+      else if (e.intersectionRatio > .75 && !tocou) { tocou = true; setTimeout(() => tocou && cena(), 1000); }
+    }, { threshold: [0, .8] }).observe(tit);
+    tit.addEventListener('click', cena);
+    addEventListener('movimento', () => { tocou = false; mov.calmo ? foto() : cena(); });
+  }
+  poe(); document.fonts?.ready.then(poe); addEventListener('resize', poe); new ResizeObserver(poe).observe(tit);
 }

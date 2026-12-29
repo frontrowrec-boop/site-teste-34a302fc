@@ -361,14 +361,17 @@ details p{padding:0 26px 24px;font-weight:500;max-width:36em;animation:abre .35s
 #fim{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:36px;padding-bottom:28px;overflow:hidden;text-align:center}
 .arco{position:absolute;left:50%;top:12%;width:max(130vw,900px);aspect-ratio:1;border-radius:50%;translate:-50% 0;background:repeating-radial-gradient(circle,#0c0705 0 5px,#1c120d 6px,#0c0705 7px);background-color:#0c0705;box-shadow:0 -2px 0 var(--barro)}
 #fim>*:not(.arco){position:relative}
-#fim .tit{margin-top:0}
-/* a equipe entra, fecha a foto e para em cima da frase */
-.fotofinal{display:block;flex:none;align-self:center;margin:auto 0 -40px;width:min(136vw,104svh,1100px);aspect-ratio:2;z-index:1;touch-action:manipulation;border-radius:20px}
-.fotofinal img,.fotofinal canvas{position:absolute;inset:0;width:100%;height:100%}
-.fotofinal img{opacity:0}.fotofinal.parada img{opacity:1}.fotofinal.parada canvas{opacity:0}
-#fim:after{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 34%,#fff,rgba(255,244,232,.5) 38%,transparent 74%)}
-#fim.flash:after{animation:flash .75s ease-out}
-@keyframes flash{0%{opacity:0}9%{opacity:.8}100%{opacity:0}}
+/* a equipe nas letras: cada um é posto pelo ponto em que encosta (ui.js) */
+#fim .tit{margin-top:auto;padding-top:1.5em;margin-bottom:.16em}
+#fim>.nasletras{position:absolute;inset:0;pointer-events:none;z-index:2}
+.bonequinho{position:absolute;left:0;top:0;transform-origin:0 0}
+.bonequinho img{display:block;width:100%;height:100%}
+.andando{position:absolute;left:0;display:none}
+.nasletras.anda .andando{display:block}
+.nasletras.anda img{visibility:hidden}
+.nasletras .chao:before{transition:opacity .8s}
+.nasletras.anda:not(.parou) .chao:before{opacity:0}
+.bonequinho.chao:before{content:"";position:absolute;left:-12%;right:-12%;bottom:-2.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent)}
 footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 34px;margin-top:11vh;width:100%;color:var(--dim);font-size:14px}
 footer img{width:70px}
 footer a:hover{color:var(--ink)}
@@ -381,6 +384,7 @@ footer a:hover{color:var(--ink)}
   .base{flex-direction:column;align-items:center;text-align:center;gap:14px;bottom:22px}
   .base p{font-size:15px}
   .tit{font-size:15.2vw}
+  #fim .tit{font-size:21.5vw}
   #servicos{height:420vh}
   .painel h2{font-size:min(15.5vw,11vh)}
   .painel>img{height:auto;width:112vw;max-width:560px;bottom:9vh}
