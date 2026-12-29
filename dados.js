@@ -60,11 +60,11 @@ export const HISTORIA = [
 
 // credenciais da equipe: [id, nome, o que faz, instagram, foto recortada (credencial/luz.py), tamanho do nome]
 export const EQUIPE = [
-  ['nill', 'Nill', 'Direção e operação', 'frr.nill', 'q/p_nill.webp?v=18', 37],
-  ['ponce', 'Ponce', 'Direção e financeiro', '_pponce', 'q/p_ponce.webp?v=18', 36],
-  ['enzo', 'Zocks', 'Direção criativa', 'enzocksg', 'q/p_enzo.webp?v=18', 36.6],
-  ['gi', 'Higi', 'Direção de fotografia', 'gi.catarino', 'q/p_gi.webp?v=18', 37],
-  ['mosca', 'm0sca', 'Produção musical', 'prod.m0sca', 'q/p_mosca.webp?v=18', 32],
+  ['nill', 'Nill', 'Direção e operação', 'frr.nill', 'q/p_nill.webp?v=19', 37],
+  ['ponce', 'Ponce', 'Direção e financeiro', '_pponce', 'q/p_ponce.webp?v=19', 36],
+  ['enzo', 'Zocks', 'Direção criativa', 'enzocksg', 'q/p_enzo.webp?v=19', 36.6],
+  ['gi', 'Higi', 'Direção de fotografia', 'gi.catarino', 'q/p_gi.webp?v=19', 37],
+  ['mosca', 'm0sca', 'Produção musical', 'prod.m0sca', 'q/p_mosca.webp?v=19', 32],
 ];
 
 // eventos no telão do palco: filmes em v/led_<id>.mp4 (feitos por palco/led.sh); cor = luz dos refletores

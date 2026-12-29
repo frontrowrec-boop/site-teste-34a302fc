@@ -235,6 +235,7 @@ canvas.gira{opacity:0}
 /* FRR metálico: a cor corre por dentro das letras quando a credencial balança */
 .metal{inset:-4% -12%;opacity:.8;background:linear-gradient(105deg,#4a2010 8%,#a8573a 22%,#f3c9ae 31%,#b05a37 38%,#5a2814 52%,#c9744d 66%,#ffe3cf 72%,#a34e2d 79%,#4a2010 94%);background-size:240% 100%;background-position:calc(50% + var(--p,0)*50%) 0;-webkit-mask:url(img/frr_pad.webp) 50% 0/68cqw auto;mask:url(img/frr_pad.webp) 50% 0/68cqw auto;transform:translateX(calc(var(--p,0)*-7px))}
 .cracha .gente{left:-4%;top:6%;width:108%;height:auto;max-width:none;object-fit:initial;transform:translateX(calc(var(--p,0)*7px))}
+.cracha .gente{filter:drop-shadow(0 6px 14px rgba(8,3,1,.75))}
 .arte .sombra{inset:46% 0 0;background:linear-gradient(transparent,rgba(9,4,2,.72) 46%,#0b0503 82%)}
 .arte:before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:27%;background:linear-gradient(rgba(9,4,2,.94) 22%,rgba(9,4,2,.6) 52%,transparent)}
 .arte .gente,.arte .sombra,.arte .chao{z-index:1}.marca-c,.tarja,.quem,.arte>b{z-index:2}

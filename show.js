@@ -1,5 +1,5 @@
 // eventos: um palco visto da primeira fileira. O telão passa os vídeos, os refletores varrem, a galera pula.
-import { mov, ZAP, EVENTOS } from './dados.js?v=18';
+import { mov, ZAP, EVENTOS } from './dados.js?v=19';
 const $ = s => document.querySelector(s);
 const cena = $('.cena-show'), palco = cena.querySelector('.palco'), breu = cena.querySelector('.breu'), filme = cena.querySelector('.led video'), letreiro = cena.querySelector('.letreiro');
 const halo = cena.querySelector('.halo'), hc = halo.getContext('2d'), luz = cena.querySelector('.feixes'), lc = luz.getContext('2d'), gal = cena.querySelector('.galera'), gc = gal.getContext('2d');
@@ -9,7 +9,7 @@ const PULSO = 95 / 60 * Math.PI;          // a galera marca 95 batidas por minut
 // refletores: posição na foto do palco (%), para onde apontam e quanto varrem
 const FOCOS = [[19.9, 20.5, .5, .3], [25.3, 18.5, .28, .34], [32.1, 20.5, .16, .3], [38, 18.5, .1, .36], [62, 18.5, -.1, .36], [67.8, 20.5, -.16, .3], [74.7, 18.5, -.28, .34], [80, 20.5, -.5, .3]];
 let atual = 0, visivel = false, aceso = -1, troca = -1e9, pulo = 0, papel = [], mx = 0, my = 0, sx = 0, sy = 0, antes = 0, escolheu = false, conta = 0, media = 16, leve = false;
-const povo = new Image(); povo.src = 'img/plateia.webp?v=18'; povo.onload = () => galera(0);
+const povo = new Image(); povo.src = 'img/plateia.webp?v=19'; povo.onload = () => galera(0);
 
 agenda.innerHTML = EVENTOS.map((e, i) => `<button type="button" aria-pressed="${!i}"><small>${e.quando}</small><b>${e.nome}</b><i><u></u></i></button>`).join('');
 const botoes = [...agenda.children], barras = botoes.map(b => b.querySelector('u'));
@@ -19,7 +19,7 @@ function mostra(i, agora = performance.now()) {
   sobre.innerHTML = `<p>${e.texto}</p><a class="pilula" href="https://wa.me/${ZAP}?text=${encodeURIComponent(e.zap)}" target="_blank" rel="noopener">${e.botao}</a>`;
   letreiro.innerHTML = e.letreiro.map(l => `<span>${l}</span>`).join('');
   letreiro.style.setProperty('--t', e.tam); letreiro.classList.remove('vai'); void letreiro.offsetWidth; if (!mov.calmo) letreiro.classList.add('vai');
-  filme.poster = `v/led_${e.id}.jpg?v=18`; filme.src = `v/led_${e.id}.mp4?v=18`;
+  filme.poster = `v/led_${e.id}.jpg?v=19`; filme.src = `v/led_${e.id}.mp4?v=19`;
   if (visivel && !mov.calmo) filme.play().catch(() => {});
 }
 botoes.forEach((b, i) => b.onclick = () => { escolheu = true; mostra(i); festa(.7); });
