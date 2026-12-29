@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrontRow Records</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="Gravadora e produtora de Pirituba, São Paulo. Estúdio, mix, planejamento e lançamento para artistas.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&localStorage.frrMovimento!=='1')document.documentElement.classList.add('calmo')}catch(e){}</script>
+<link rel="icon" href="img/frr.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <a class="marca" href="#topo"><img src="img/wordmark.png" alt="FrontRow Records"></a>
+  <nav><a href="#servicos">Serviços</a><a href="#artistas">Artistas</a><a href="#lancamentos">Lançamentos</a><a href="#casa">A casa</a><a href="#eventos">Eventos</a></nav>
+  <a class="pilula" data-zap="Oi! Vim pelo site e quero lançar com a FRR.">WhatsApp</a>
+</header>
+<button type="button" id="liga" hidden>Ligar animações</button>
+
+<main>
+<section id="topo">
+  <h1><span class="l"><i class="apaga">Do asfalto</i></span><span class="l"><i>à primeira fileira</i></span></h1>
+  <canvas id="palco3d" aria-hidden="true"></canvas>
+  <img class="reserva" src="obj/mic.webp" alt="">
+  <div class="base">
+    <p>Gravadora e produtora de Pirituba, São Paulo. A estrutura por trás do talento.</p>
+    <a class="pilula grande" data-zap="Oi! Vim pelo site e quero lançar com a FRR.">Quero lançar</a>
+  </div>
+</section>
+
+<section id="frase">
+  <p data-acende>Aqui ninguém só aluga hora. A gente senta junto, grava, planeja e coloca a sua música na rua.</p>
+  <div id="onda" aria-hidden="true"></div>
+</section>
+
+<section id="servicos" class="trilho">
+  <div class="fixo">
+    <article class="painel p1">
+      <span class="fantasma">Captação</span>
+      <img src="obj/mic.webp" alt="Microfone de estúdio">
+      <div class="txt"><h2>Captação de voz</h2><p>Horas de estúdio com o produtor do seu lado para passar a voz na faixa.</p>
+        <a class="pilula" data-zap="Oi! Quero marcar uma captação de voz na FRR.">Marcar captação</a></div>
+    </article>
+    <article class="painel p2">
+      <span class="fantasma">Mix e master</span>
+      <img src="obj/mesa.webp" alt="Mesa de mixagem">
+      <div class="txt"><h2>Mix e master</h2><p>Cada elemento no lugar e a faixa pronta para tocar em qualquer caixa.</p>
+        <a class="pilula" data-zap="Oi! Quero mixar e masterizar uma faixa na FRR.">Mandar minha faixa</a></div>
+    </article>
+    <article class="painel p3">
+      <span class="fantasma">Development</span>
+      <img src="obj/fone.webp" alt="Celular tocando o lançamento, com a folhinha marcando o Dia D">
+      <div class="txt"><h2>Front Row Development</h2><p>O planejamento de lançamento do seu single, do conceito ao dia da estreia.</p>
+        <a class="pilula" data-zap="Oi! Quero saber do Front Row Development.">Planejar meu single</a></div>
+    </article>
+    <article class="painel p4">
+      <span class="fantasma">Engenharia</span>
+      <img src="obj/antena.webp" alt="Antena parabólica">
+      <div class="txt"><h2>Engenharia de lançamento</h2><p>Distribuição da música e cadastro da obra e do fonograma, para o que é seu ficar no seu nome.</p>
+        <a class="pilula" data-zap="Oi! Quero saber da engenharia de lançamento.">Lançar do jeito certo</a></div>
+    </article>
+    <ol class="conta" aria-hidden="true"><li>Captação</li><li>Mix e master</li><li>FRD</li><li>Engenharia</li></ol>
+  </div>
+</section>
+
+<section id="pacotes">
+  <h2 class="tit"><span class="apaga">Ou leva tudo</span><span>num pacote só</span></h2>
+  <div class="pac">
+    <article class="pacote claro" data-inclina>
+      <h3>Pacote Fly</h3><p>Para sair com a faixa pronta.</p>
+      <ul><li>3 horas de sessão</li><li>1 beat exclusivo</li><li>Mix e master</li></ul>
+      <a class="pilula" data-zap="Oi! Quero saber do Pacote Fly.">Quero o Fly</a>
+    </article>
+    <article class="pacote escuro" data-inclina>
+      <h3>Pacote FRD</h3><p>Tudo que seu single precisa pra sair do jeito certo.</p>
+      <ul><li>Pacote Fly completo</li><li>Front Row Development</li><li>Engenharia de lançamento</li><li>Making of</li><li>Capa</li></ul>
+      <a class="pilula" data-zap="Oi! Quero garantir minha vaga no Pacote FRD.">Quero o FRD</a>
+    </article>
+  </div>
+</section>
+
+<section id="artistas">
+  <h2 class="tit"><span class="apaga">Eles já estão</span><span>na primeira fileira</span></h2>
+  <p class="sub">Toque no cartão para virar.</p>
+  <div id="cartas"></div>
+</section>
+
+<section id="lancamentos">
+  <div class="fixo">
+    <div class="tinta"></div>
+    <span class="nome-fundo" aria-hidden="true"></span>
+    <canvas id="disco3d" aria-label="Capas dos lançamentos em 3D"></canvas>
+    <div class="ficha">
+      <h2 class="tit"><span class="apaga">Já tá</span><span>na rua</span></h2>
+      <div class="qual" aria-live="polite"><h3></h3><p></p><a class="pilula" target="_blank" rel="noopener">Ouvir agora</a></div>
+    </div>
+    <div class="setas"><button type="button" data-anda="-1" aria-label="Lançamento anterior">←</button><span class="miudas"></span><button type="button" data-anda="1" aria-label="Próximo lançamento">→</button></div>
+  </div>
+</section>
+
+<section id="casa">
+  <div class="fixo">
+    <video src="v/casa.mp4" poster="v/casa.jpg" muted loop playsinline preload="none"></video>
+    <div class="clareia"></div>
+    <div class="mascara"><h2>Dentro<br>da casa</h2></div>
+    <div class="fala"><p>Estúdio próprio, numa casa, com produtor do lado.</p></div>
+  </div>
+</section>
+<section id="fita">
+  <h2 class="tit"><span class="apaga">O que rola</span><span>aqui dentro</span></h2>
+  <div class="filtros" role="group" aria-label="Escolher o tipo de vídeo"></div>
+  <div class="rolo" tabindex="0" aria-label="Vídeos da casa"></div>
+  <div class="passa"><button type="button" data-rola="-1" aria-label="Vídeos anteriores">←</button><span class="trilho"><i></i></span><button type="button" data-rola="1" aria-label="Próximos vídeos">→</button></div>
+</section>
+
+<section id="eventos">
+  <h2 class="tit"><span class="apaga">Quando a casa</span><span>fica pequena</span></h2>
+  <div class="credenciais">
+    <div class="vaga"><article class="cred" data-balanca>
+      <img class="cordao" src="img/cordao_a.webp" alt="" draggable="false" loading="lazy">
+      <div class="cartao">
+        <video src="v/hd.mp4" poster="v/hd.jpg" muted loop playsinline preload="none"></video>
+        <div class="dados"><h3>H.D. Musical Camp</h3><p>O camp da FRR. De dia, conversa e troca olho no olho. De noite, som tocando.</p>
+          <a class="pilula" data-zap="Oi! Quero saber do próximo H.D. Musical Camp.">Quero ir no próximo</a></div>
+      </div>
+    </article></div>
+    <div class="vaga"><article class="cred" data-balanca>
+      <img class="cordao" src="img/cordao_b.webp" alt="" draggable="false" loading="lazy">
+      <div class="cartao">
+        <video src="v/front.mp4" poster="v/front.jpg" muted loop playsinline preload="none"></video>
+        <div class="dados"><h3>Front Camp #1</h3><p>Um dia inteiro no nosso estúdio, em 28 de novembro de 2026, com Torres, PrinceTheRich, MC Lipeh e Lazzaro.</p>
+          <a class="pilula" data-zap="Oi! Quero participar do próximo Front Camp.">Quero participar</a></div>
+      </div>
+    </article></div>
+  </div>
+</section>
+
+<section id="depoimento">
+  <div class="falas">
+    <h2 class="tit"><span class="apaga">Quem viveu,</span><span>conta</span></h2>
+    <blockquote>“Foi uma experiência da hora.”</blockquote>
+    <p>MC Lipeh, sobre o Front Camp</p>
+    <a class="pilula" href="https://www.instagram.com/p/Dg0sqWvxokQ/" target="_blank" rel="noopener">Ver no Instagram</a>
+  </div>
+  <button type="button" class="tocar" data-abre="lipeh" data-inclina aria-label="Assistir ao depoimento do MC Lipeh">
+    <video src="v/lipeh_p.mp4" poster="v/lipeh.jpg" muted loop playsinline preload="none"></video><span class="play"></span>
+  </button>
+</section>
+
+<section id="duvidas">
+  <h2 class="tit"><span class="apaga">Antes</span><span>de chamar</span></h2>
+  <div class="faq">
+    <details><summary>Preciso ter música pronta?</summary><p>Não. O Pacote Fly já vem com sessão, beat exclusivo, mix e master. Dá para começar do zero.</p></details>
+    <details><summary>Quanto custa?</summary><p>Depende do que você precisa. Chama no WhatsApp, conta o que quer lançar e a gente passa o valor certo.</p></details>
+    <details><summary>Como marco uma sessão?</summary><p>É só chamar no WhatsApp, dizer o que quer gravar e escolher o horário com a equipe.</p></details>
+    <details><summary>O que vem no Pacote FRD?</summary><p>O Pacote Fly completo, o planejamento do lançamento, a engenharia de lançamento, o making of e a capa.</p></details>
+    <details><summary>Onde fica a FRR?</summary><p>Em Pirituba, zona Oeste de São Paulo.</p></details>
+  </div>
+</section>
+
+<section id="fim">
+  <div class="arco"></div>
+  <h2 class="tit"><span class="apaga">A próxima faixa</span><span>é a sua</span></h2>
+  <a class="pilula grande" data-zap="Oi! Vim pelo site e quero lançar com a FRR.">Chamar no WhatsApp</a>
+  <footer>
+    <img src="img/frr.png" alt="FRR">
+    <a href="https://www.instagram.com/frontrowrec/" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://www.tiktok.com/@frontrowrec" target="_blank" rel="noopener">TikTok</a>
+    <a href="https://frr-hub.vercel.app/entrar" target="_blank" rel="noopener">Entrar no Hub</a>
+    <span>Prévia para aprovação</span>
+  </footer>
+</section>
+</main>
+<dialog id="cinema"><video controls playsinline></video><button type="button" aria-label="Fechar vídeo">✕</button></dialog>
+<script type="module" src="ui.js"></script>
+<script type="module" src="cena3d.js"></script>
+</body>
+</html>

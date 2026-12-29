@@ -1,0 +1,279 @@
+import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS } from './dados.js';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+// quem desligou animações no aparelho vê a versão parada, com um botão para ligar
+const liga = $('#liga'), rotulo = () => {
+  liga.textContent = mov.calmo ? 'Ligar animações' : 'Desligar animações';
+  liga.classList.toggle('discreto', !mov.calmo);
+  mov.calmo ? $('header').after(liga) : $('footer').append(liga);
+};
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { liga.hidden = false; rotulo(); }
+liga.onclick = () => {
+  mov.calmo = !mov.calmo;
+  document.documentElement.classList.toggle('calmo', mov.calmo);
+  try { localStorage.frrMovimento = mov.calmo ? '' : '1'; } catch {}
+  rotulo(); dispatchEvent(new Event('movimento'));
+};
+const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+$$('[data-zap]').forEach(a => { a.href = `https://wa.me/${ZAP}?text=${encodeURIComponent(a.dataset.zap)}`; a.target = '_blank'; a.rel = 'noopener'; });
+
+// ---------- títulos: as letras tombam para dentro ----------
+$$('.tit').forEach(t => {
+  t.setAttribute('aria-label', [...t.children].map(l => l.textContent).join(' '));
+  let n = 0;
+  [...t.children].forEach(l => {
+    l.setAttribute('aria-hidden', 'true');
+    l.innerHTML = l.textContent.split(' ').map(p => `<span class="pal">${[...p].map(c => `<i style="--n:${n++}">${c}</i>`).join('')}</span>`).join(' ');
+  });
+});
+
+// ---------- onda de imagens ----------
+const onda = $('#onda');
+['f/torres.jpg', 'c/catedral.jpg', 'f/lipeh.jpg', 'c/cacos.jpg', 'f/mosca.jpg', 'c/gng.jpg', null, 'f/prince.jpg', 'c/processo.jpg', 'f/enio.jpg', 'c/tralha.jpg', 'f/lazzaro.jpg', 'c/culpa.jpg'].forEach(s => {
+  const d = document.createElement('div');
+  d.innerHTML = s ? `<img src="${s}" alt="" loading="lazy">` : '<img class="mono" src="img/frr.png" alt="">';
+  if (!s) d.className = 'meio';
+  onda.append(d);
+});
+const gotas = [...onda.children];
+
+// ---------- artistas ----------
+// [centro, topo, base] do corpo dentro de cada metade do vídeo (512x1120)
+const GIRA = { enio: [.4766, 64, 1088], mosca: [.5059, 64, 1080], torres: [.4922, 136, 1076], prince: [.4941, 114, 1072], lipeh: [.4668, 56, 1064], lazzaro: [.5117, 134, 1076] };
+const cartas = $('#cartas');
+ARTISTAS.forEach(([id, nome, papel, r]) => {
+  const d = document.createElement('div');
+  d.className = 'carta'; d.dataset.id = id; d.style.setProperty('--r', r + 'deg');
+  const cls = id === 'mosca' ? 'nome-c minus' : 'nome-c';
+  const rotulo = nome.replace('0', '<span class="zero">0</span>'); // na Anton o zero parece a letra O
+  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp" alt="" loading="lazy">`
+    : `<video class="cheio" src="m/${id}.mp4" poster="m/${id}.jpg" muted loop playsinline preload="none"></video>`;
+  d.innerHTML = `<button type="button" aria-label="Virar o cartão de ${nome}">
+    <span class="face frente"><img src="f/${id}.jpg" alt="${nome}" loading="lazy">
+      <span class="${cls}">${rotulo}</span><span class="papel">${papel}</span><span class="vira">↻</span></span>
+    <span class="face verso">${verso}<span class="${cls}">${rotulo}</span></span></button>`;
+  d.firstChild.onclick = () => virar(d);
+  cartas.append(d);
+});
+
+// um só canvas para o boneco em movimento: metade esquerda do vídeo é a cor, a direita é o recorte
+const tela = document.createElement('canvas'); tela.className = 'boneco gira'; tela.width = 512; tela.height = 1120;
+const gl = tela.getContext('webgl', { premultipliedAlpha: true });
+let filme = null, aberta = null;
+if (gl) {
+  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D t;varying vec2 u;void main(){vec3 c=texture2D(t,vec2(u.x*.5,u.y)).rgb;float a=texture2D(t,vec2(u.x*.5+.5,u.y)).r;a=smoothstep(.06,.94,a);gl_FragColor=vec4(c*a,a);}'));
+  gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+}
+function fechar() {
+  if (!aberta) return;
+  aberta.classList.remove('virada', 'tem-gira'); aberta = null;
+  filme?.pause(); filme = null; tela.remove();
+}
+function virar(d) {
+  if (d === aberta) return fechar();
+  fechar(); aberta = d; d.classList.add('virada');
+  const id = d.dataset.id;
+  if (!gl || !GIRA[id]) return;
+  filme = document.createElement('video');
+  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4`;
+  // alinha o boneco em movimento com o parado (mesmos pés, mesma altura)
+  const [cx, topo, base] = GIRA[id], alt = 76 * 1120 / (base - topo);
+  tela.style.height = alt + '%';
+  tela.style.bottom = `${8 - alt * (1120 - base) / 1120}%`;
+  tela.style.transform = `translateX(${-cx * 100}%)`;
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  d.querySelector('.verso').append(tela);
+  filme.play().catch(() => {});
+}
+function desenhar() {
+  if (!filme || filme.readyState < 2) return;
+  gl.viewport(0, 0, tela.width, tela.height);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, filme);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  aberta.classList.add('tem-gira');
+}
+
+// ---------- lançamentos: a cena 3D avisa qual capa está no centro ----------
+const sec = $('#lancamentos'), qual = $('.qual'), fundo = $('.nome-fundo'), miudas = $('.miudas');
+sec.style.setProperty('--n', LANCAMENTOS.length);
+miudas.innerHTML = LANCAMENTOS.map((l, i) => `<button type="button" aria-label="${l.nome}" data-vai="${i}"></button>`).join('');
+let disco = -1;
+window.discoAtual = () => disco;
+window.irDisco = i => {
+  i = lim(i, 0, LANCAMENTOS.length - 1);
+  const topo = sec.getBoundingClientRect().top + scrollY, curso = sec.offsetHeight - innerHeight;
+  scrollTo({ top: topo + curso * i / (LANCAMENTOS.length - 1), behavior: mov.calmo ? 'auto' : 'smooth' });
+};
+window.mudaDisco = (i, exato) => {
+  fundo.style.translate = `${(i - exato) * 40}vw 0`;
+  if (i === disco) return;
+  disco = i;
+  const l = LANCAMENTOS[i];
+  qual.querySelector('h3').textContent = l.nome;
+  qual.querySelector('p').textContent = `${l.artista} · ${l.tipo}`;
+  qual.querySelector('a').href = l.link;
+  fundo.textContent = l.artista;
+  sec.style.setProperty('--cor', l.cor);
+  [...miudas.children].forEach((b, k) => b.classList.toggle('on', k === i));
+  if (!mov.calmo) qual.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' });
+};
+window.mudaDisco(0, 0);
+$$('[data-anda]').forEach(b => b.onclick = () => window.irDisco(disco + +b.dataset.anda));
+miudas.onclick = e => { if (e.target.dataset.vai) window.irDisco(+e.target.dataset.vai); };
+
+// ---------- vídeos da casa ----------
+const rolo = $('.rolo');
+VIDEOS.forEach(([id, nome, tipo, deitado]) => rolo.insertAdjacentHTML('beforeend',
+  `<button type="button" class="cena ${deitado ? 'deitada' : ''}" data-abre="${id}" data-tipo="${tipo}" aria-label="Assistir: ${nome}">
+    <video src="v/${id}_p.mp4" poster="v/${id}.jpg" muted loop playsinline preload="none"></video><span class="play"></span>
+    <span class="leg"><b>${nome}</b>${tipo}</span></button>`));
+let puxa = null, andou = 0;
+rolo.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { puxa = [e.clientX, rolo.scrollLeft]; } andou = 0; });
+addEventListener('pointermove', e => { if (!puxa) return; andou = Math.abs(e.clientX - puxa[0]); rolo.scrollLeft = puxa[1] - (e.clientX - puxa[0]); });
+addEventListener('pointerup', () => puxa = null);
+rolo.addEventListener('dragstart', e => e.preventDefault());
+
+// filtros, setas, trilho e o passeio lento quando ninguém está mexendo
+const filtros = $('.filtros'), trilho = $('.trilho i'), cenas = [...rolo.children], fita = $('#fita');
+let parado = 0, sentido = 1, resto = 0;
+filtros.innerHTML = TIPOS.map(([t, n], i) => `<button type="button" data-filtra="${t}" aria-pressed="${!i}">${n} <sup>${t ? VIDEOS.filter(v => v[2] === t).length : VIDEOS.length}</sup></button>`).join('');
+const marca = () => {
+  const todo = rolo.scrollWidth, ve = rolo.clientWidth;
+  trilho.style.width = Math.min(1, ve / todo) * 100 + '%'; trilho.style.left = rolo.scrollLeft / todo * 100 + '%';
+  $('.passa').classList.toggle('some', todo <= ve + 4);
+};
+filtros.onclick = e => {
+  const b = e.target.closest('[data-filtra]'); if (!b) return;
+  [...filtros.children].forEach(x => x.setAttribute('aria-pressed', x === b));
+  let n = 0;
+  cenas.forEach(c => {
+    c.hidden = !!b.dataset.filtra && c.dataset.tipo !== b.dataset.filtra;
+    if (c.hidden || mov.calmo) return;
+    c.animate([{ opacity: 0, transform: 'translateX(90px) rotateY(-32deg)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: n++ * 55, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+  });
+  rolo.scrollLeft = 0; marca();
+};
+rolo.addEventListener('scroll', marca, { passive: true }); addEventListener('resize', marca); marca();
+$$('[data-rola]').forEach(b => b.onclick = () => { parado = 1e9; rolo.scrollBy({ left: b.dataset.rola * rolo.clientWidth * .7, behavior: mov.calmo ? 'auto' : 'smooth' }); });
+['pointerenter', 'pointerdown', 'focusin', 'wheel', 'touchstart'].forEach(t => rolo.addEventListener(t, () => parado = 1e9, { passive: true }));
+rolo.addEventListener('pointerleave', () => parado = performance.now() + 1500);
+const passeia = (agora, dt) => {
+  if (mov.calmo || agora < parado || !matchMedia('(hover:hover)').matches) return;
+  const r = fita.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) return;
+  resto += 26 * dt * sentido; const px = Math.trunc(resto); if (!px) return;
+  resto -= px; const antes = rolo.scrollLeft; rolo.scrollLeft += px;
+  if (rolo.scrollLeft === antes) sentido *= -1;
+};
+
+const cinema = $('#cinema'), tv = cinema.querySelector('video');
+$$('[data-abre]').forEach(b => b.addEventListener('click', () => {
+  if (andou > 8) return;
+  tv.src = `v/${b.dataset.abre}.mp4`; cinema.showModal(); tv.play().catch(() => {});
+}));
+cinema.addEventListener('close', () => { tv.pause(); tv.removeAttribute('src'); tv.load(); });
+cinema.addEventListener('click', e => { if (e.target !== tv) cinema.close(); });
+
+// ---------- vídeos só tocam quando aparecem ----------
+const toca = new IntersectionObserver(es => es.forEach(e => {
+  e.isIntersecting && !mov.calmo ? e.target.play().catch(() => {}) : e.target.pause();
+}), { rootMargin: '80px' });
+const olha = () => $$('video[preload="none"]').forEach(v => { toca.unobserve(v); toca.observe(v); });
+olha(); addEventListener('movimento', olha);
+const entra = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); entra.unobserve(e.target); } }), { threshold: .25 });
+$$('.carta,.tit,.pacote,.tocar').forEach(c => entra.observe(c));
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { cenas.forEach((c, i) => { c.style.transitionDelay = Math.min(i, 6) * 70 + 'ms'; c.classList.add('in'); }); o.disconnect(); } }, { threshold: .08 }).observe(rolo);
+
+// ---------- cartões que inclinam com o mouse ----------
+$$('[data-inclina]').forEach(c => {
+  c.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 14 + 'deg');
+    c.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 10 + 'deg');
+  });
+  c.addEventListener('pointerleave', () => { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); });
+});
+
+// ---------- credenciais penduradas: balançam de verdade ----------
+const cred = $$('[data-balanca]').map((el, i) => {
+  const o = { el, a: i ? -9 : 9, v: 0, g: 0, gv: 0, b: 0, bv: 0 };
+  let x = null;
+  el.addEventListener('pointerdown', e => x = e.clientX);
+  el.addEventListener('pointermove', e => {
+    if (x !== null) { o.v += (e.clientX - x) * -.35; x = e.clientX; }
+    else if (e.pointerType === 'mouse') { o.v += e.movementX * -.05; o.gv += e.movementX * .5; }
+  });
+  addEventListener('pointerup', () => x = null); addEventListener('pointercancel', () => x = null);
+  return o;
+});
+
+// ---------- frase que acende ----------
+const frase = $('[data-acende]');
+frase.innerHTML = frase.textContent.trim().split(' ').map(p => `<span>${p}</span>`).join(' ');
+const palavras = [...frase.children];
+
+// ---------- rolagem ----------
+const barra = $('header'), serv = $('#servicos'), paineis = $$('.painel'), conta = [...$('.conta').children];
+const casa = $('#casa'), mascara = $('.mascara'), letreiro = $('.mascara h2'), fala = $('.fala'), clareia = $('.clareia'), eventos = $('#eventos');
+let ultimo = 0, rolAntes = scrollY;
+function quadro(agora) {
+  const h = innerHeight, dt = Math.min(.04, (agora - ultimo) / 1000), rol = scrollY - rolAntes;
+  ultimo = agora; rolAntes = scrollY; passeia(agora, dt);
+  barra.classList.toggle('solido', scrollY > h * .6);
+
+  let r = frase.getBoundingClientRect();
+  if (r.top < h * 1.2 && r.bottom > -h) {
+    const k = (h * .85 - r.top) / (r.height + h * .3);
+    palavras.forEach((p, i) => p.classList.toggle('on', i / palavras.length < k));
+    const amp = Math.min(70, innerWidth * .06);
+    gotas.forEach((g, i) => { const f = i * .62 + r.top * .004 + (mov.calmo ? 0 : agora * .0006); g.style.transform = `translateY(${Math.sin(f) * amp}px) rotate(${Math.cos(f) * 7}deg)`; });
+  }
+
+  // serviços: cada painel entra por cima do anterior, da direita para a esquerda
+  r = serv.getBoundingClientRect();
+  if (r.top < h && r.bottom > 0) {
+    const p = lim(-r.top / (r.height - h)) * paineis.length;
+    let atual = 0;
+    paineis.forEach((el, i) => {
+      const cru = i ? lim((p - i + .42) / .62) : 1, e = cru * cru * (3 - 2 * cru), dentro = p - i;
+      el.style.clipPath = e >= 1 ? 'none' : `inset(0 0 0 ${(1 - e) * 100}%)`;
+      el.style.visibility = e <= 0 ? 'hidden' : 'visible';
+      el.style.setProperty('--e', 1 - e); el.style.setProperty('--d', dentro.toFixed(3));
+      if (e > .5) atual = i;
+    });
+    conta.forEach((c, i) => c.classList.toggle('on', i === atual));
+    serv.dataset.p = atual;
+  }
+
+  // casa: o título é a janela, depois o vídeo toma a tela
+  r = casa.getBoundingClientRect();
+  if (r.top < h && r.bottom > 0) {
+    const p = lim(-r.top / (r.height - h)), z = lim((p - .08) / .5);
+    letreiro.style.transform = `scale(${1 + z * z * 1.6})`;
+    mascara.style.opacity = 1 - lim((p - .32) / .28);
+    clareia.style.opacity = 1 - lim(p / .4);
+    fala.style.opacity = lim((p - .6) / .15);
+    fala.style.transform = `translateY(${(1 - lim((p - .6) / .2)) * 40}px)`;
+  }
+
+  r = eventos.getBoundingClientRect();
+  if (!mov.calmo && r.top < h && r.bottom > 0) cred.forEach((o, i) => {
+    o.v += (-o.a * 26 - o.v * 1.5) * dt + lim(rol, -60, 60) * (i ? -.05 : .05);
+    o.gv += (-o.g * 18 - o.gv * 1.7) * dt;
+    o.bv += (-o.b * 60 - o.bv * 3.2 - o.v * 1.1) * dt; o.b = lim(o.b + o.bv * dt, -9, 9);   // o cartão atrasa um pouco em relação ao cordão
+    o.a = lim(o.a + o.v * dt, -24, 24); o.g = lim(o.g + o.gv * dt, -32, 32);
+    o.el.style.setProperty('--a', o.a.toFixed(2) + 'deg'); o.el.style.setProperty('--b', o.b.toFixed(2) + 'deg'); o.el.style.setProperty('--g', o.g.toFixed(2) + 'deg');
+  });
+  desenhar();
+  requestAnimationFrame(quadro);
+}
+requestAnimationFrame(quadro);
