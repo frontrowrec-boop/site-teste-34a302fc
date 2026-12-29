@@ -58,13 +58,13 @@ export const HISTORIA = [
   { data: '20.12.26', nome: 'G.N.G', texto: 'GVILAS fecha o ano com música nova.', fundo: 'gng', capa: 'c/gng.jpg' },
 ];
 
-// credenciais da equipe: [id, nome, o que faz, instagram, foto]
+// credenciais da equipe: [id, nome, o que faz, instagram, foto recortada (credencial/luz.py), tamanho do nome]
 export const EQUIPE = [
-  ['nill', 'Nill', 'Direção e operação', 'frr.nill', 'q/nill.jpg?v=10'],
-  ['ponce', 'Ponce', 'Direção e financeiro', '_pponce', 'q/ponce.jpg'],
-  ['enzo', 'Zocks', 'Direção criativa', 'enzocksg', 'q/enzo.jpg'],
-  ['gi', 'Higi', 'Direção de fotografia', 'gi.catarino', 'q/gi.jpg'],
-  ['mosca', 'm0sca', 'Produção musical', 'prod.m0sca', 'f/mosca.jpg'],
+  ['nill', 'Nill', 'Direção e operação', 'frr.nill', 'q/p_nill.webp?v=18', 37],
+  ['ponce', 'Ponce', 'Direção e financeiro', '_pponce', 'q/p_ponce.webp?v=18', 36],
+  ['enzo', 'Zocks', 'Direção criativa', 'enzocksg', 'q/p_enzo.webp?v=18', 36.6],
+  ['gi', 'Higi', 'Direção de fotografia', 'gi.catarino', 'q/p_gi.webp?v=18', 37],
+  ['mosca', 'm0sca', 'Produção musical', 'prod.m0sca', 'q/p_mosca.webp?v=18', 32],
 ];
 
 // eventos no telão do palco: filmes em v/led_<id>.mp4 (feitos por palco/led.sh); cor = luz dos refletores

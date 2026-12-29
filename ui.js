@@ -1,4 +1,4 @@
-import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=17';
+import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=18';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // quem desligou animações no aparelho vê a versão parada, com um botão para ligar
 const liga = $('#liga'), rotulo = () => {
@@ -48,7 +48,7 @@ ARTISTAS.forEach(([id, nome, papel, r]) => {
   d.className = 'carta'; d.dataset.id = id; d.style.setProperty('--r', r + 'deg');
   const cls = id === 'mosca' ? 'nome-c minus' : 'nome-c';
   const rotulo = nome.replace('0', '<span class="zero">0</span>'); // na Anton o zero parece a letra O
-  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp?v=17" alt="" loading="lazy">`
+  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp?v=18" alt="" loading="lazy">`
     : `<video class="cheio" src="m/${id}.mp4" poster="m/${id}.jpg" muted loop playsinline preload="none"></video>`;
   d.innerHTML = `<button type="button" aria-label="Virar o cartão de ${nome}">
     <span class="face frente"><img src="f/${id}.jpg" alt="${nome}" loading="lazy">
@@ -90,9 +90,9 @@ function virar(d) {
 function animar(d) {
   const id = d.dataset.id;
   filme = document.createElement('video');
-  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4?v=17`;
+  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4?v=18`;
   // alinha o boneco em movimento com o parado (mesmos pés, mesma altura)
-  const [cx, topo, base] = GIRA[id], [chao, corpo] = d.closest('.cracha') ? [16.5, 64] : [8, 76], alt = corpo * 1120 / (base - topo);
+  const [cx, topo, base] = GIRA[id], [chao, corpo] = d.closest('.cracha') ? [15, 60] : [8, 76], alt = corpo * 1120 / (base - topo);
   tela.style.height = alt + '%';
   tela.style.bottom = `${chao - alt * (1120 - base) / 1120}%`;
   tela.style.transform = `translateX(${-cx * 100}%)`;
@@ -227,18 +227,19 @@ linha.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -
 
 // ---------- equipe: credenciais que balançam e viram ----------
 const turma = $('.turma');
-EQUIPE.forEach(([id, nome, faz, insta, foto], i) => {
+EQUIPE.forEach(([id, nome, faz, insta, foto, tam], i) => {
   const d = document.createElement('div'), n = nome.replace('0', '<span class="zero">0</span>'), cls = nome === 'm0sca' ? 'minus' : '';
   d.className = 'gancho'; d.style.setProperty('--desce', [0, 34, 10, 40, 18][i] + 'px');
   d.innerHTML = `<div class="cred" data-balanca><img class="cordao" src="img/cordao_${i % 2 ? 'b' : 'a'}.webp" alt="" draggable="false" loading="lazy">
     <div class="cracha" data-id="${id}">
       <button type="button" aria-label="Virar a credencial de ${nome}, ${faz}">
-        <span class="face frente"><span class="topo"><img src="img/logo.svg" alt=""><em>Equipe</em></span>
-          <span class="retrato"><img src="${foto}" alt="" loading="lazy" draggable="false"></span>
-          <span class="quem"><b class="${cls}">${n}</b>${faz}<small>@${insta}</small></span></span>
-        <span class="face verso"><b class="${cls}">${n}</b><img class="boneco" src="d/${id}_sel.webp?v=17" alt="" loading="lazy" draggable="false"></span>
+        <span class="face frente"><span class="arte"><i class="foco"></i><i class="metal"></i>
+            <img class="gente" src="${foto}" alt="" loading="lazy" draggable="false"><i class="sombra"></i>
+            <img class="marca-c" src="img/logo.svg" alt=""><em class="tarja">Acesso total</em>
+            <span class="quem"><b class="${cls}" style="--n:${tam}">${n}</b><span>${faz}</span></span></span></span>
+        <span class="face verso"><span class="arte"><i class="foco"></i><i class="metal"></i><i class="chao"></i><b class="${cls}" style="--n:${tam}">${n}</b></span><img class="boneco" src="d/${id}_sel.webp?v=18" alt="" loading="lazy" draggable="false"></span>
       </button>
-      <a class="insta" href="https://www.instagram.com/${insta}/" target="_blank" rel="noopener" aria-label="Instagram de ${nome}">Ver no Instagram ↗</a>
+      <a class="insta" href="https://www.instagram.com/${insta}/" target="_blank" rel="noopener" aria-label="Instagram de ${nome}">@${insta} <span aria-hidden="true">↗</span></a>
     </div></div>`;
   const c = d.querySelector('.cracha'); let x0 = 0;
   c.addEventListener('pointerdown', e => x0 = e.clientX);
@@ -457,6 +458,7 @@ function quadro(agora) {
     o.bv += (-o.b * 60 - o.bv * 3.2 - o.v * 1.1) * dt; o.b = lim(o.b + o.bv * dt, -9, 9);   // o cartão atrasa um pouco em relação ao cordão
     o.a = lim(o.a + o.v * dt, -24 * o.leve, 24 * o.leve); o.g = lim(o.g + o.gv * dt, -32, 32);
     o.el.style.setProperty('--a', o.a.toFixed(2) + 'deg'); o.el.style.setProperty('--b', o.b.toFixed(2) + 'deg'); o.el.style.setProperty('--g', o.g.toFixed(2) + 'deg');
+    o.el.style.setProperty('--p', lim((o.g + o.a * 2.2 + o.b * 1.6) / 22, -1, 1).toFixed(3));   // de -1 a 1: move o brilho e as camadas da credencial
   }
   desenhar();
   requestAnimationFrame(quadro);
@@ -476,7 +478,7 @@ requestAnimationFrame(quadro);
     { id: 'mosca', w: 222, h: 640, k: 1.2, x: .05, y: .41, chao: 1 }
   ];
   // a cena: um vídeo só, em cima as cores e embaixo o recorte. Cada peça: x, y, largura e altura no vídeo, ponto que encosta na letra, pontos por "em"
-  const CENA = { arq: 'd/equipe_letras.mp4?v=17', w: 1504, h: 838, p: {nill: [0, 0, 1200, 392, 41, 374, 293.33], zocks: [0, 392, 270, 446, 135, 262, 340], ponce: [270, 392, 340, 446, 318, 420, 340], higi: [610, 392, 365, 446, 48, 420, 340], mosca: [975, 392, 529, 446, 16, 184, 340]} };/*CENA*/
+  const CENA = { arq: 'd/equipe_letras.mp4?v=18', w: 1504, h: 838, p: {nill: [0, 0, 1200, 392, 41, 374, 293.33], zocks: [0, 392, 270, 446, 135, 262, 340], ponce: [270, 392, 340, 446, 318, 420, 340], higi: [610, 392, 365, 446, 48, 420, 340], mosca: [975, 392, 529, 446, 16, 184, 340]} };/*CENA*/
   for (const p of GENTE) {
     p.el = document.createElement('div'); p.el.className = 'bonequinho' + (p.chao ? ' chao' : '');
     p.el.innerHTML = `<img src="d/fim/${p.id}.webp" alt="" width="${p.w}" height="${p.h}">`;

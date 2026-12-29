@@ -222,27 +222,39 @@ canvas.gira{opacity:0}
 .turma .cordao{height:calc(var(--u)*6.3);margin-top:0}
 .cracha{position:relative;margin-top:calc(var(--u)*-.33 - 22px);transform-origin:50% 22px;transform:perspective(1100px) rotate(var(--b)) rotateY(var(--g))}
 .gancho .cred{padding-top:0}
-.cracha>button{position:relative;display:block;width:100%;aspect-ratio:5/8.6;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.2,.4,1)}
+.cracha>button{position:relative;display:block;width:100%;aspect-ratio:5/9;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.2,.4,1)}
 .cracha.virada>button{transform:rotateY(180deg)}
-.cracha .face{border-radius:20px;background:var(--areia);color:#170d09;box-shadow:0 30px 46px rgba(0,0,0,.45);display:flex;flex-direction:column}
-.cracha .face:before{content:"";position:absolute;z-index:3;left:50%;top:15px;right:auto;bottom:auto;width:60px;height:12px;translate:-50% 0;border-radius:9px;background:#000;box-shadow:inset 0 2px 3px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.35)}
-.cracha .face.frente:after{content:none}
-.topo{display:flex;justify-content:space-between;align-items:center;padding:42px 14px 12px}
-.topo img{width:58%;height:auto;object-fit:contain;filter:brightness(0)}
-.topo em{font:700 12px/1 Archivo,sans-serif;background:var(--o);color:#170d09;border-radius:99px;padding:6px 9px}
-.retrato{flex:1;min-height:0;margin:0 12px;border-radius:12px;overflow:hidden;background:var(--terra)}
-.retrato img{object-position:50% 22%}
-.quem{padding:12px 14px 58px;font-size:14px;font-weight:600;line-height:1.35}
-.cracha b{display:block;font:400 clamp(30px,2.7vw,42px)/1.08 Anton,Impact,sans-serif;text-transform:uppercase}
+/* passe de turnê: plástico transparente por fora, arte impressa por dentro; --p (-1 a 1) vem do balanço */
+.cracha .face{container-type:inline-size;border-radius:20px;background:linear-gradient(160deg,rgba(246,239,231,.3),rgba(246,239,231,.13) 30%,rgba(246,239,231,.2));box-shadow:0 34px 50px rgba(0,0,0,.6),inset 0 0 0 1px rgba(246,239,231,.34);color:var(--ink)}
+.cracha .face:before{content:"";position:absolute;z-index:3;left:50%;top:15px;right:auto;bottom:auto;width:60px;height:12px;translate:-50% 0;border-radius:9px;background:#000;box-shadow:inset 0 2px 3px #000,0 0 0 1px rgba(246,239,231,.28)}
+/* reflexo do plástico */
+.cracha .face:after{content:"";position:absolute;z-index:6;inset:0;height:auto;pointer-events:none;background:linear-gradient(112deg,transparent 41%,rgba(255,240,228,.05) 43%,rgba(255,240,228,.26) 49%,rgba(255,240,228,.1) 52%,transparent 54%,transparent 58%,rgba(255,240,228,.14) 60%,transparent 63%);background-size:300% 100%;background-position:calc(50% + var(--p,0)*48%) 0}
+.arte{position:absolute;inset:40px 7px 7px;border-radius:14px;overflow:hidden;background:#0b0503}
+.arte>*{position:absolute}
+.arte .foco{inset:0;background:radial-gradient(75% 48% at 50% 36%,#8f4a2c,#4a2213 48%,#130805 100%)}
+/* FRR metálico: a cor corre por dentro das letras quando a credencial balança */
+.metal{inset:-4% -12%;opacity:.8;background:linear-gradient(105deg,#4a2010 8%,#a8573a 22%,#f3c9ae 31%,#b05a37 38%,#5a2814 52%,#c9744d 66%,#ffe3cf 72%,#a34e2d 79%,#4a2010 94%);background-size:240% 100%;background-position:calc(50% + var(--p,0)*50%) 0;-webkit-mask:url(img/frr_pad.webp) 50% 0/68cqw auto;mask:url(img/frr_pad.webp) 50% 0/68cqw auto;transform:translateX(calc(var(--p,0)*-7px))}
+.cracha .gente{left:-4%;top:6%;width:108%;height:auto;max-width:none;object-fit:initial;transform:translateX(calc(var(--p,0)*7px))}
+.arte .sombra{inset:46% 0 0;background:linear-gradient(transparent,rgba(9,4,2,.72) 46%,#0b0503 82%)}
+.arte:before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:27%;background:linear-gradient(rgba(9,4,2,.94) 22%,rgba(9,4,2,.6) 52%,transparent)}
+.arte .gente,.arte .sombra,.arte .chao{z-index:1}.marca-c,.tarja,.quem,.arte>b{z-index:2}
+.cracha .marca-c{left:12px;top:13px;width:46%;height:auto;object-fit:contain;transition:none}
+.tarja{right:0;top:0;height:auto;padding:14px 6px;writing-mode:vertical-rl;background:var(--o);color:#170d09;font:400 17px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;border-radius:0 0 0 10px}
+.quem{left:12px;right:12px;bottom:62px;font-size:15px;font-weight:600;line-height:1.25;color:#ecd9cc;transform:translateX(calc(var(--p,0)*3px))}
+.quem>span{display:block;margin-top:8px}
+.cracha b{display:block;font:400 calc(var(--n)*.0116*(100cqw - 38px))/.98 Anton,Impact,sans-serif;text-transform:uppercase;white-space:nowrap;color:var(--ink)}
 .cracha b.minus{text-transform:none}
 .cracha b .zero{font-size:.92em}
-.quem small{display:block;font-size:13px;font-weight:500;color:#7a5645}
-.cracha .boneco:not(.gira){height:64%;bottom:16.5%}
-.cracha .verso{background:linear-gradient(#d9a58a,#a8674a)}
-.cracha .verso b{position:absolute;left:14px;top:40px}
-.insta{position:absolute;z-index:4;left:12px;right:12px;bottom:12px;min-height:40px;display:grid;place-items:center;border-radius:99px;background:#170d09;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .2s}
+.cracha .verso .foco{background:linear-gradient(100deg,transparent 30%,rgba(255,214,186,.2) 44%,rgba(255,214,186,.2) 56%,transparent 70%),radial-gradient(62% 56% at 50% 52%,#d08a63,#7d3e24 55%,#1c0b06 100%)}
+.cracha .verso .metal{opacity:.34}
+.cracha .verso:before{left:50%;right:auto;bottom:auto}
+.arte .chao{left:12%;right:12%;bottom:12.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)}
+.cracha .verso b{left:12px;top:12px;font-size:calc(var(--n)*.0065*(100cqw - 38px))}
+.cracha .verso .arte:after{content:"";position:absolute;inset:78% 0 0;background:linear-gradient(transparent,rgba(9,4,2,.8))}
+.cracha .boneco:not(.gira){height:60%;bottom:15%}
+.insta{position:absolute;z-index:7;left:18px;right:18px;bottom:18px;min-height:42px;display:grid;grid-auto-flow:column;gap:7px;place-content:center;align-items:center;border-radius:99px;background:var(--ink);color:#170d09;font-size:15px;font-weight:700;white-space:nowrap;transition:background-color .2s}
 .insta:focus-visible,.cracha>button:focus-visible{outline:3px solid var(--o);outline-offset:3px}
-@media(min-width:701px) and (max-width:1240px){.turma{gap:12px}.cracha>button{min-height:390px}.topo{padding-inline:12px}.topo img{width:50%}.topo em{padding:5px 7px}}
+@media(min-width:701px) and (max-width:1240px){.turma{gap:12px}.cracha>button{min-height:390px}.tarja{font-size:14px;padding:11px 5px}.quem{font-size:14px}.insta{font-size:14px;left:12px;right:12px}}
 .insta:hover{background:var(--o);color:#170d09}
 
 /* ---------- menu do celular ---------- */
@@ -299,7 +311,7 @@ button:hover>.play{scale:1.12}
 #cinema button{position:absolute;right:-8px;top:-18px;width:44px;height:44px;border-radius:50%;background:var(--o);color:#000;font-weight:700}
 
 /* ---------- cordão das credenciais (contas seguem o desenho de blender/evento.py; --u = tamanho da treliça) ---------- */
-.cred{will-change:transform;--a:0deg;--b:0deg;--g:0deg;position:relative;transform-origin:50% calc(var(--u)*.35);transform:rotate(var(--a));user-select:none}
+.cred{will-change:transform;--a:0deg;--b:0deg;--g:0deg;--p:0;position:relative;transform-origin:50% calc(var(--u)*.35);transform:rotate(var(--a));user-select:none}
 .cordao{display:block;position:relative;z-index:2;height:calc(var(--u)*6.3);width:calc(var(--u)*1.6);margin:0 auto;clip-path:inset(0 0 calc(var(--u)*.33) 0);transform:perspective(900px) rotateY(calc(var(--g)*.45));pointer-events:none}
 
 /* ---------- eventos: o palco visto da primeira fileira ---------- */
@@ -430,7 +442,6 @@ footer a:hover{color:var(--ink)}
   .corre button{width:52px;height:52px;border-radius:50%;background:var(--areia);color:#170d09;font-size:22px;font-weight:700;transition:opacity .25s}.corre button:disabled{opacity:.3}
   .pontos{display:flex;gap:9px}.pontos i{width:9px;height:9px;border-radius:9px;background:var(--terra);transition:width .3s,background-color .3s}.pontos .on{width:28px;background:var(--o)}
   .gancho{flex:0 0 min(66vw,270px);scroll-snap-align:center}
-  .cracha b{font-size:38px}
   .cena,.cena.deitada{aspect-ratio:auto;height:104vw;width:62vw}.cena.deitada{width:82vw}
   .filtros{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:8px;margin-top:28px}.filtros button{flex:none;font-size:15px;padding:12px 16px}
   .rolo{margin-top:22px}
