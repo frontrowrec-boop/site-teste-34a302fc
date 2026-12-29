@@ -42,26 +42,27 @@ export const VIDEOS = [
 ];
 export const TIPOS = [['', 'Tudo'], ['Aprende aqui', 'Aprende aqui'], ['Processo', 'Processo'], ['Entrevista', 'Entrevistas'], ['Esquete', 'Esquetes']];
 
-// a história, em datas: [data, título, texto, foto]
+// a história, em datas. Cada data tem um mural: linhas de peças [arquivo, proporção]; nada é cortado.
+// .mp4 usa o .jpg de mesmo nome como capa; { capa } vira a capa do lançamento com o vinil girando
 export const HISTORIA = [
-  ['28.11.25', 'Nasce a FrontRow', 'Em Pirituba, zona Oeste de São Paulo. Uma casa, um estúdio e a vontade de dar estrutura pra quem já tinha talento.', 'q/placa.jpg'],
-  ['06.12.25', 'H.D. Musical Camp', 'Uma semana depois, já tinha camp: um fim de semana com artistas e produtores no mesmo lugar, criando e trocando ideia.', 'q/hd.jpg'],
-  ['13.06.26', 'Parcela de Culpa', 'ENIOCARLOZ, artista da casa, coloca a música na rua.', 'c/culpa.jpg'],
-  ['02.09.26', 'Dia de ensaio', 'O estúdio também é lugar de preparar o show. Câmera ligada e som no talo.', 'q/ensaio.jpg'],
-  ['30.09.26', 'Parte do Processo', 'ENIOCARLOZ volta, agora com DANTASS.', 'c/processo.jpg'],
-  ['31.10.26', 'Ninguém Morre Me Devendo', 'PrinceTheRich e m0sca abrem o caminho do álbum.', 'c/nmmd.jpg'],
-  ['06.11.26', 'Olha pra Cara do Tralha', 'MC Visolli solta o single.', 'c/tralha.jpg'],
-  ['13.11.26', 'Cacos de Vidro', 'Sai o álbum do PrinceTheRich.', 'c/cacos.jpg'],
-  ['27.11.26', 'Catedral', 'Torres estreia o single produzido pelo m0sca.', 'c/catedral.jpg'],
-  ['28.11.26', 'Um ano de casa', 'O aniversário virou Front Camp: quatro artistas e um dia inteiro de estúdio.', 'q/camp.jpg'],
-  ['20.12.26', 'G.N.G', 'GVILAS fecha o ano com música nova.', 'c/gng.jpg'],
+  { data: '28.11.25', nome: 'Nasce a FrontRow', texto: 'Em Pirituba, zona Oeste de São Paulo. Uma casa, um estúdio e a vontade de dar estrutura pra quem já tinha talento.', fundo: 'placa', mural: [[['q/placa.jpg', 1.25], ['h/ini2.mp4', .5625]]] },
+  { data: '06.12.25', nome: 'H.D. Musical Camp', texto: 'Uma semana depois, já tinha camp: dias 6 e 7 de dezembro, com artistas e produtores no mesmo lugar, criando e trocando ideia.', fundo: 'hd', mural: [[['h/hd2.mp4', .5625], ['h/hd3.mp4', .5625], ['h/hd1.mp4', .5625]]] },
+  { data: '13.06.26', nome: 'Parcela de Culpa', texto: 'ENIOCARLOZ, artista da casa, coloca a música na rua.', fundo: 'culpa', capa: 'c/culpa.jpg' },
+  { data: '30.09.26', nome: 'Parte do Processo', texto: 'ENIOCARLOZ volta, agora com DANTASS.', fundo: 'processo', capa: 'c/processo.jpg' },
+  { data: '09.10.26', nome: 'MC Lipeh na Mahau', texto: 'Noite de show. O Lipeh levou a vibe pra Mahau e a nossa equipe foi junto, do camarim ao palco.', credito: 'Fotos: @cauelatufphotos', fundo: 'mahau', mural: [[['h/mahau14.jpg', 1.5]], [['h/mahau15.jpg', 1.5], ['h/mahau3.jpg', 1.5]]] },
+  { data: '31.10.26', nome: 'Ninguém Morre Me Devendo', texto: 'PrinceTheRich e m0sca abrem o caminho do álbum.', fundo: 'nmmd', capa: 'c/nmmd.jpg' },
+  { data: '06.11.26', nome: 'Olha pra Cara do Tralha', texto: 'MC Visolli solta o single.', fundo: 'tralha', capa: 'c/tralha.jpg' },
+  { data: '13.11.26', nome: 'Cacos de Vidro', texto: 'Sai o álbum do PrinceTheRich.', fundo: 'cacos', capa: 'c/cacos.jpg' },
+  { data: '27.11.26', nome: 'Catedral', texto: 'Torres estreia o single produzido pelo m0sca.', fundo: 'catedral', capa: 'c/catedral.jpg' },
+  { data: '28.11.26', nome: 'Um ano de casa', texto: 'O aniversário virou Front Camp: quatro artistas e um dia inteiro de estúdio.', fundo: 'fc', mural: [[['h/fc2.mp4', .5625], ['h/fc1.mp4', .5625], ['h/fc4.mp4', 1.0714]]] },
+  { data: '20.12.26', nome: 'G.N.G', texto: 'GVILAS fecha o ano com música nova.', fundo: 'gng', capa: 'c/gng.jpg' },
 ];
 
-// [foto, nome, o que faz]; sem foto, entra o monograma
+// credenciais da equipe: [id, nome, o que faz, instagram, foto]
 export const EQUIPE = [
-  ['q/nill.jpg?v=10', 'Nill', 'Direção e operação'],
-  ['q/ponce.jpg', 'Ponce', 'Direção e financeiro'],
-  ['q/enzo.jpg', 'Enzo', 'Direção criativa'],
-  ['q/gi.jpg', 'Gi', 'Direção de fotografia'],
-  ['f/mosca.jpg', 'm0sca', 'Produção musical'],
+  ['nill', 'Nill', 'Direção e operação', 'frr.nill', 'q/nill.jpg?v=10'],
+  ['ponce', 'Ponce', 'Direção e financeiro', '_pponce', 'q/ponce.jpg'],
+  ['enzo', 'Zocks', 'Direção criativa', 'enzocksg', 'q/enzo.jpg'],
+  ['gi', 'Higi', 'Direção de fotografia', 'gi.catarino', 'q/gi.jpg'],
+  ['mosca', 'm0sca', 'Produção musical', 'prod.m0sca', 'f/mosca.jpg'],
 ];

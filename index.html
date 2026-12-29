@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FrontRow Records</title>
-<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Gravadora e produtora de Pirituba, São Paulo. Estúdio, mix, planejamento e lançamento para artistas.">
 <!-- prévia do link (WhatsApp, Instagram): trocar o endereço quando o site tiver domínio próprio -->
 <meta property="og:type" content="website">
@@ -22,7 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&localStorage.frrMovimento!=='1')document.documentElement.classList.add('calmo')}catch(e){}</script>
 <link rel="icon" href="img/frr.png">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -125,10 +125,11 @@
   <h2 class="tit"><span class="apaga">O talento brota</span><span class="apaga">no asfalto.</span><span>A estrutura, não.</span></h2>
   <p class="sub">Por isso a FrontRow existe.</p>
   <div id="linha" role="group" aria-roledescription="carrossel" aria-label="A história da FrontRow em datas">
+    <div class="luz" aria-hidden="true"></div>
     <div class="miolo">
       <div class="lado">
         <div class="data" aria-hidden="true"></div>
-        <div class="conto" aria-live="polite"><h3></h3><p></p></div>
+        <div class="conto" aria-live="polite"><h3></h3><p></p><small></small></div>
       </div>
       <div class="fotos" aria-hidden="true"></div>
     </div>
@@ -140,7 +141,8 @@
   </div>
   <div id="equipe">
     <h2 class="tit"><span class="apaga">Quem faz</span><span>acontecer</span></h2>
-    <div class="fileira"></div>
+    <p class="sub">Toque na credencial para virar.</p>
+    <div class="turma"></div>
   </div>
 </section>
 
@@ -217,7 +219,7 @@
 </section>
 </main>
 <dialog id="cinema"><video controls playsinline></video><button type="button" aria-label="Fechar vídeo">✕</button></dialog>
-<script type="module" src="ui.js?v=10"></script>
-<script type="module" src="cena3d.js?v=10"></script>
+<script type="module" src="ui.js?v=11"></script>
+<script type="module" src="cena3d.js?v=11"></script>
 </body>
 </html>

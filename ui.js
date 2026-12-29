@@ -1,4 +1,4 @@
-import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=10';
+import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=11';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // quem desligou animações no aparelho vê a versão parada, com um botão para ligar
 const liga = $('#liga'), rotulo = () => {
@@ -38,7 +38,7 @@ const gotas = [...onda.children];
 
 // ---------- artistas ----------
 // [centro, topo, base] do corpo dentro de cada metade do vídeo (512x1120)
-const GIRA = { enio: [.4766, 64, 1088], mosca: [.5059, 64, 1080], torres: [.4922, 136, 1076], prince: [.4941, 114, 1072], lipeh: [.4668, 56, 1064], lazzaro: [.5117, 134, 1076] };
+const GIRA = { enio: [.4766, 64, 1088], mosca: [.5059, 64, 1080], torres: [.4922, 136, 1076], prince: [.4941, 114, 1072], lipeh: [.4668, 56, 1064], lazzaro: [.5117, 134, 1076], nill: [.5039, 46, 1049], ponce: [.5146, 29, 1051], enzo: [.4795, 61, 1085] };
 const cartas = $('#cartas');
 ARTISTAS.forEach(([id, nome, papel, r]) => {
   const d = document.createElement('div');
@@ -89,9 +89,9 @@ function animar(d) {
   filme = document.createElement('video');
   filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4`;
   // alinha o boneco em movimento com o parado (mesmos pés, mesma altura)
-  const [cx, topo, base] = GIRA[id], alt = 76 * 1120 / (base - topo);
+  const [cx, topo, base] = GIRA[id], [chao, corpo] = d.closest('.cracha') ? [16.5, 64] : [8, 76], alt = corpo * 1120 / (base - topo);
   tela.style.height = alt + '%';
-  tela.style.bottom = `${8 - alt * (1120 - base) / 1120}%`;
+  tela.style.bottom = `${chao - alt * (1120 - base) / 1120}%`;
   tela.style.transform = `translateX(${-cx * 100}%)`;
   d.querySelector('.verso').append(tela); visto = -1;
   const alto = Math.min(1120, Math.round(tela.clientHeight * Math.min(devicePixelRatio || 1, 3)));
@@ -168,20 +168,38 @@ addEventListener('resize', () => { if (menu.open && innerWidth > 1120) menu.clos
 
 // ---------- quem somos: as datas passam para o lado ----------
 const linha = $('#linha'), conto = $('.conto'), datas = $('.datas'), monte = $('.fotos'), setas = $$('[data-ano]');
-$('.data').innerHTML = [...HISTORIA[0][0]].map(c => c === '.' ? '<i class="ponto">.</i>' : `<i class="rola"><b>${[...'0123456789'].map(n => `<u>${n}</u>`).join('')}</b></i>`).join('');
+$('.data').innerHTML = [...HISTORIA[0].data].map(c => c === '.' ? '<i class="ponto">.</i>' : `<i class="rola"><b>${[...'0123456789'].map(n => `<u>${n}</u>`).join('')}</b></i>`).join('');
 const rolos = $$('.data .rola b');
-monte.innerHTML = HISTORIA.map(h => `<img src="${h[3]}" alt="" loading="lazy" draggable="false">`).join('');
-datas.innerHTML = HISTORIA.map((h, i) => `<button type="button" data-i="${i}" aria-label="${h[0]}, ${h[1]}">${h[0]}</button>`).join('');
-const fotos = [...monte.children]; let parada = -1;
+// cada data vira um mural; as proporções vêm dos dados, então nenhuma foto aparece cortada
+const soma = l => l.reduce((t, p) => t + p[1], 0), razao = m => 1 / m.reduce((t, l) => t + 1 / soma(l), 0);
+const larga = l => l.length === 2 && l[0][1] > 1 && l[1][1] < 1;
+const peca = ([arq, ar], k) => `<div class="peca" style="--ar:${ar};--n:${k}">${arq.endsWith('.mp4')
+  ? `<video src="${arq}" poster="${arq.replace('.mp4', '.jpg')}" muted loop playsinline preload="none"></video>` : `<img src="${arq}" alt="" loading="lazy" draggable="false">`}</div>`;
+monte.innerHTML = HISTORIA.map(h => {
+  if (h.capa) return `<div class="mural disco"><div class="bloco"><div class="vinil"><i style="background-image:url(${h.capa})"></i></div><div class="peca" style="--ar:1;--n:0"><img src="${h.capa}" alt="" loading="lazy" draggable="false"></div></div></div>`;
+  const cel = h.mural.map(l => l.length > 2 ? l.slice(0, 2) : larga(l) ? l.slice(0, 1) : l); let k = 0; // no celular, três vídeos em pé viram dois, maiores
+  return `<div class="mural"><div class="bloco" style="--R:${razao(h.mural).toFixed(4)};--Rc:${razao(cel).toFixed(4)}">${h.mural.map(l => `<div class="fila${larga(l) ? ' larga' : ''}">${l.map(p => peca(p, k++)).join('')}</div>`).join('')}</div></div>`;
+}).join('');
+const luz = $('#linha .luz');
+luz.innerHTML = HISTORIA.map(h => `<i style="background-image:url(h/b_${h.fundo}.jpg)"></i>`).join('');
+datas.innerHTML = HISTORIA.map((h, i) => `<button type="button" data-i="${i}" aria-label="${h.data}, ${h.nome}">${h.data}</button>`).join('');
+const murais = [...monte.children]; let parada = -1, linhaVista = false;
+const tocaMural = () => murais.forEach((m, k) => m.querySelectorAll('video').forEach(v => k === parada && linhaVista && !mov.calmo && v.offsetParent ? v.play().catch(() => {}) : v.pause()));
+new IntersectionObserver(es => { linhaVista = es[0].isIntersecting; tocaMural(); }, { rootMargin: '20% 0px' }).observe(linha);
+addEventListener('movimento', tocaMural); addEventListener('resize', tocaMural);
 function vaiData(i, sentido = 0) {
-  i = Math.max(0, Math.min(HISTORIA.length - 1, i));
+  i = lim(i, 0, HISTORIA.length - 1);
   linha.style.setProperty('--x', '0px');
   if (i === parada) return;
   parada = i;
-  const [data, nome, texto] = HISTORIA[i];
-  [...data.replaceAll('.', '')].forEach((n, k) => rolos[k].style.transform = `translateY(${-n * 10}%)`);
-  conto.children[0].textContent = nome; conto.children[1].textContent = texto;
-  fotos.forEach((f, k) => { f.className = k < i ? 'foi' : k === i ? 'agora' : k > i + 2 ? 'longe' : 'vem'; f.style.setProperty('--k', k - i); });
+  const h = HISTORIA[i];
+  [...h.data.replaceAll('.', '')].forEach((n, k) => rolos[k].style.transform = `translateY(${-n * 10}%)`);
+  conto.children[0].textContent = h.nome; conto.children[1].textContent = h.texto; conto.children[2].textContent = h.credito || '';
+  murais.forEach((m, k) => m.className = m.className.replace(/ (foi|agora|vem)$/, '') + (k < i ? ' foi' : k === i ? ' agora' : ' vem'));
+  [...luz.children].forEach((l, k) => l.classList.toggle('on', k === i));
+  // a próxima e a anterior já ficam carregadas
+  [i - 1, i + 1].forEach(k => murais[k]?.querySelectorAll('img').forEach(f => f.loading = 'eager'));
+  tocaMural();
   [...datas.children].forEach((b, k) => { b.classList.toggle('on', k === i); k === i ? b.setAttribute('aria-current', 'date') : b.removeAttribute('aria-current'); });
   const b = datas.children[i]; datas.scrollTo({ left: b.offsetLeft - (datas.clientWidth - b.offsetWidth) / 2, behavior: mov.calmo || !sentido ? 'auto' : 'smooth' });
   setas[0].disabled = !i; setas[1].disabled = i === HISTORIA.length - 1;
@@ -200,22 +218,30 @@ linha.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -
     x0 = null; linha.classList.remove('puxa');
     const d = e.type === 'pointerup' && Math.abs(dx) > 45 ? -Math.sign(dx) : 0;
     d ? vaiData(parada + d, d) : linha.style.setProperty('--x', '0px');
-    if (e.type === 'pointerup' && Math.abs(dx) < 6 && e.composedPath && document.elementsFromPoint(e.clientX, e.clientY).includes(monte)) vaiData(parada + 1, 1);
   };
   area.addEventListener('pointerup', solta); area.addEventListener('pointercancel', solta);
 }
 
-// ---------- equipe: a primeira fileira ----------
-const fileira = $('.fileira');
-fileira.innerHTML = EQUIPE.map(([foto, nome, faz], i) => `<button type="button" class="lugar${foto ? '' : ' sem'}${i ? '' : ' on'}" aria-label="${nome}, ${faz}"><img src="${foto || 'img/frr.png'}" alt="" loading="lazy"><span><b class="${nome === 'm0sca' ? 'minus' : ''}">${nome.replace('0', '<span class="zero">0</span>')}</b>${faz}</span></button>`).join('');
-const acende = e => { const l = e.target.closest?.('.lugar'); if (l) [...fileira.children].forEach(x => x.classList.toggle('on', x === l)); };
-['pointerover', 'focusin', 'click'].forEach(t => fileira.addEventListener(t, acende));
-// no celular a fileira desliza: acende quem está no meio
-fileira.addEventListener('scroll', () => {
-  const m = innerWidth / 2, d = x => { const r = x.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - m); };
-  const perto = [...fileira.children].reduce((a, b) => d(b) < d(a) ? b : a);
-  [...fileira.children].forEach(x => x.classList.toggle('on', x === perto));
-}, { passive: true });
+// ---------- equipe: credenciais que balançam e viram ----------
+const turma = $('.turma');
+EQUIPE.forEach(([id, nome, faz, insta, foto], i) => {
+  const d = document.createElement('div'), n = nome.replace('0', '<span class="zero">0</span>'), cls = nome === 'm0sca' ? 'minus' : '';
+  d.className = 'gancho'; d.style.setProperty('--desce', [0, 34, 10, 40, 18][i] + 'px');
+  d.innerHTML = `<div class="cred" data-balanca><img class="cordao" src="img/cordao_${i % 2 ? 'b' : 'a'}.webp" alt="" draggable="false" loading="lazy">
+    <div class="cracha" data-id="${id}">
+      <button type="button" aria-label="Virar a credencial de ${nome}, ${faz}">
+        <span class="face frente"><span class="topo"><img src="img/wordmark.png" alt=""><em>Equipe</em></span>
+          <span class="retrato"><img src="${foto}" alt="" loading="lazy" draggable="false"></span>
+          <span class="quem"><b class="${cls}">${n}</b>${faz}<small>@${insta}</small></span></span>
+        <span class="face verso"><b class="${cls}">${n}</b><img class="boneco" src="d/${id}_sel.webp" alt="" loading="lazy" draggable="false"></span>
+      </button>
+      <a class="insta" href="https://www.instagram.com/${insta}/" target="_blank" rel="noopener" aria-label="Instagram de ${nome}">Ver no Instagram ↗</a>
+    </div></div>`;
+  const c = d.querySelector('.cracha'); let x0 = 0;
+  c.addEventListener('pointerdown', e => x0 = e.clientX);
+  c.firstElementChild.onclick = e => { if (!e.detail || Math.abs(e.clientX - x0) < 8) virar(c); };
+  turma.append(d);
+});
 
 // ---------- vídeos da casa ----------
 const rolo = $('.rolo');
@@ -292,7 +318,7 @@ $$('[data-inclina]').forEach(c => {
 
 // ---------- credenciais penduradas: balançam de verdade ----------
 const cred = $$('[data-balanca]').map((el, i) => {
-  const o = { el, a: i ? -9 : 9, v: 0, g: 0, gv: 0, b: 0, bv: 0 };
+  const o = { el, i, leve: el.closest('.gancho') ? .3 : 1, a: el.closest('.gancho') ? 3 : i % 2 ? -7 : 7, v: 0, g: 0, gv: 0, b: 0, bv: 0 };
   let x = null;
   el.addEventListener('pointerdown', e => x = e.clientX);
   el.addEventListener('pointermove', e => {
@@ -356,7 +382,7 @@ const solta = () => {
 
 // ---------- rolagem ----------
 const barra = $('header'), serv = $('#servicos'), paineis = $$('.painel'), conta = [...$('.conta').children];
-const casa = $('#casa'), fala = $('.fala'), eventos = $('#eventos');
+const casa = $('#casa'), fala = $('.fala');
 let ultimo = 0, rolAntes = scrollY;
 function quadro(agora) {
   const h = innerHeight, dt = Math.min(.04, (agora - ultimo) / 1000), rol = scrollY - rolAntes;
@@ -396,14 +422,14 @@ function quadro(agora) {
     fala.style.transform = `translateY(${(1 - lim((p - .6) / .2)) * 40}px)`;
   }
 
-  r = eventos.getBoundingClientRect();
-  if (!mov.calmo && r.top < h && r.bottom > 0) cred.forEach((o, i) => {
-    o.v += (-o.a * 26 - o.v * 1.5) * dt + lim(rol, -60, 60) * (i ? -.05 : .05);
+  if (!mov.calmo) for (const o of cred) {
+    r = o.el.parentNode.getBoundingClientRect(); if (r.top > h || r.bottom < 0 || r.right < 0 || r.left > innerWidth) continue;
+    o.v += (-o.a * 26 - o.v * 1.5) * dt + lim(rol, -60, 60) * o.leve * (o.leve === 1 && o.i % 2 ? -.05 : .05);
     o.gv += (-o.g * 18 - o.gv * 1.7) * dt;
     o.bv += (-o.b * 60 - o.bv * 3.2 - o.v * 1.1) * dt; o.b = lim(o.b + o.bv * dt, -9, 9);   // o cartão atrasa um pouco em relação ao cordão
-    o.a = lim(o.a + o.v * dt, -24, 24); o.g = lim(o.g + o.gv * dt, -32, 32);
+    o.a = lim(o.a + o.v * dt, -24 * o.leve, 24 * o.leve); o.g = lim(o.g + o.gv * dt, -32, 32);
     o.el.style.setProperty('--a', o.a.toFixed(2) + 'deg'); o.el.style.setProperty('--b', o.b.toFixed(2) + 'deg'); o.el.style.setProperty('--g', o.g.toFixed(2) + 'deg');
-  });
+  }
   desenhar();
   requestAnimationFrame(quadro);
 }
