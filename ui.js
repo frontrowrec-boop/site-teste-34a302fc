@@ -1,4 +1,4 @@
-import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS } from './dados.js?v=6';
+import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS } from './dados.js?v=7';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // quem desligou animações no aparelho vê a versão parada, com um botão para ligar
 const liga = $('#liga'), rotulo = () => {
@@ -58,7 +58,7 @@ ARTISTAS.forEach(([id, nome, papel, r]) => {
 // um só canvas para o boneco em movimento: metade esquerda do vídeo é a cor, a direita é o recorte
 const tela = document.createElement('canvas'); tela.className = 'boneco gira'; tela.width = 512; tela.height = 1120;
 const gl = tela.getContext('webgl', { premultipliedAlpha: true });
-let filme = null, aberta = null;
+let filme = null, aberta = null, espera = 0, visto = -1;
 if (gl) {
   const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const pr = gl.createProgram();
@@ -75,14 +75,17 @@ if (gl) {
 }
 function fechar() {
   if (!aberta) return;
+  clearTimeout(espera);
   aberta.classList.remove('virada', 'tem-gira'); aberta = null;
   filme?.pause(); filme = null; tela.remove();
 }
 function virar(d) {
   if (d === aberta) return fechar();
   fechar(); aberta = d; d.classList.add('virada');
+  if (gl && GIRA[d.dataset.id]) espera = setTimeout(animar, mov.calmo ? 0 : 750, d); // primeiro o giro, depois o vídeo: sem travadinha
+}
+function animar(d) {
   const id = d.dataset.id;
-  if (!gl || !GIRA[id]) return;
   filme = document.createElement('video');
   filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4`;
   // alinha o boneco em movimento com o parado (mesmos pés, mesma altura)
@@ -90,12 +93,15 @@ function virar(d) {
   tela.style.height = alt + '%';
   tela.style.bottom = `${8 - alt * (1120 - base) / 1120}%`;
   tela.style.transform = `translateX(${-cx * 100}%)`;
+  d.querySelector('.verso').append(tela); visto = -1;
+  const alto = Math.min(1120, Math.round(tela.clientHeight * Math.min(devicePixelRatio || 1, 3)));
+  if (alto && tela.height !== alto) { tela.height = alto; tela.width = Math.round(alto * 512 / 1120); }
   gl.clear(gl.COLOR_BUFFER_BIT);
-  d.querySelector('.verso').append(tela);
   filme.play().catch(() => {});
 }
 function desenhar() {
-  if (!filme || filme.readyState < 2) return;
+  if (!filme || filme.readyState < 2 || filme.currentTime === visto) return; // só quando o vídeo trouxe um quadro novo
+  visto = filme.currentTime;
   gl.viewport(0, 0, tela.width, tela.height);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, filme);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

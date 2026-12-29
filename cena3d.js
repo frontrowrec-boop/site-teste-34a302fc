@@ -1,7 +1,7 @@
 // As duas cenas 3D do site: o microfone da abertura e a estante de lançamentos.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { LANCAMENTOS, mov } from './dados.js?v=6';
+import { LANCAMENTOS, mov } from './dados.js?v=7';
 
 const PI = Math.PI, V = (x, y) => new THREE.Vector2(x, y);
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
