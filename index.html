@@ -6,19 +6,38 @@
 <title>FrontRow Records</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="description" content="Gravadora e produtora de Pirituba, São Paulo. Estúdio, mix, planejamento e lançamento para artistas.">
+<!-- prévia do link (WhatsApp, Instagram): trocar o endereço quando o site tiver domínio próprio -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="FrontRow Records">
+<meta property="og:title" content="FrontRow Records: do asfalto à primeira fileira">
+<meta property="og:description" content="Estúdio, mix, planejamento e lançamento em Pirituba, São Paulo. A estrutura por trás do talento.">
+<meta property="og:url" content="https://frontrowrec-boop.github.io/site-teste-34a302fc/">
+<meta property="og:image" content="https://frontrowrec-boop.github.io/site-teste-34a302fc/img/previa.jpg?v=8">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&localStorage.frrMovimento!=='1')document.documentElement.classList.add('calmo')}catch(e){}</script>
 <link rel="icon" href="img/frr.png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <header>
   <a class="marca" href="#topo"><img src="img/wordmark.png" alt="FrontRow Records"></a>
-  <nav><a href="#servicos">Serviços</a><a href="#artistas">Artistas</a><a href="#lancamentos">Lançamentos</a><a href="#casa">A casa</a><a href="#eventos">Eventos</a></nav>
+  <nav><a href="#servicos">Serviços</a><a href="#artistas">Artistas</a><a href="#lancamentos">Lançamentos</a><a href="#quem">Quem somos</a><a href="#casa">A casa</a><a href="#eventos">Eventos</a></nav>
   <a class="pilula" data-zap="Oi! Vim pelo site e quero lançar com a FRR.">WhatsApp</a>
+  <button type="button" id="abre-menu" aria-label="Abrir o menu" aria-haspopup="dialog"><i></i><i></i></button>
 </header>
+<dialog id="menu" aria-label="Menu">
+  <button type="button" class="fecha" aria-label="Fechar o menu">✕</button>
+  <div class="links"><a href="#servicos">Serviços</a><a href="#pacotes">Pacotes</a><a href="#artistas">Artistas</a><a href="#lancamentos">Lançamentos</a><a href="#quem">Quem somos</a><a href="#casa">A casa</a><a href="#eventos">Eventos</a><a href="#duvidas">Dúvidas</a></div>
+  <div class="pe"><a class="pilula grande" data-zap="Oi! Vim pelo site e quero lançar com a FRR.">Quero lançar</a>
+    <p><a href="https://www.instagram.com/frontrowrec/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@frontrowrec" target="_blank" rel="noopener">TikTok</a></p></div>
+</dialog>
 <button type="button" id="liga" hidden>Ligar animações</button>
 
 <main>
@@ -96,9 +115,24 @@
     <canvas id="disco3d" aria-label="Capas dos lançamentos em 3D"></canvas>
     <div class="ficha">
       <h2 class="tit"><span class="apaga">Já tá</span><span>na rua</span></h2>
-      <div class="qual" aria-live="polite"><h3></h3><p></p><a class="pilula" target="_blank" rel="noopener">Ouvir agora</a></div>
+      <div class="qual" aria-live="polite"><h3></h3><p></p><div class="ouvir"><button type="button" id="trecho" aria-label="Ouvir um trecho"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/><circle class="anda" cx="30" cy="30" r="27" pathLength="1"/></svg><b></b><span>Ouvir trecho</span></button><a class="pilula" target="_blank" rel="noopener">Ouvir inteira</a></div></div>
     </div>
     <div class="setas"><button type="button" data-anda="-1" aria-label="Lançamento anterior">←</button><span class="miudas"></span><button type="button" data-anda="1" aria-label="Próximo lançamento">→</button></div>
+  </div>
+</section>
+
+<section id="quem">
+  <h2 class="tit"><span class="apaga">O talento brota</span><span class="apaga">no asfalto.</span><span>A estrutura, não.</span></h2>
+  <p class="sub">Por isso a FrontRow existe.</p>
+  <div id="linha"><div class="fixo">
+    <div class="data" aria-hidden="true"></div>
+    <div class="fotos" aria-hidden="true"></div>
+    <div class="conto" aria-live="polite"><h3></h3><p></p></div>
+    <div class="passos" aria-hidden="true"></div>
+  </div></div>
+  <div id="equipe">
+    <h2 class="tit"><span class="apaga">Quem faz</span><span>acontecer</span></h2>
+    <div class="fileira"></div>
   </div>
 </section>
 
@@ -175,7 +209,7 @@
 </section>
 </main>
 <dialog id="cinema"><video controls playsinline></video><button type="button" aria-label="Fechar vídeo">✕</button></dialog>
-<script type="module" src="ui.js?v=7"></script>
-<script type="module" src="cena3d.js?v=7"></script>
+<script type="module" src="ui.js?v=8"></script>
+<script type="module" src="cena3d.js?v=8"></script>
 </body>
 </html>

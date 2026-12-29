@@ -5,12 +5,12 @@ export const mov = { calmo: document.documentElement.classList.contains('calmo')
 export const ZAP = '5511914114932';
 
 export const LANCAMENTOS = [
-  { nome: 'G.N.G', artista: 'GVILAS', tipo: 'Single', capa: 'c/gng.jpg', cor: '#4a1a0c', link: 'https://open.spotify.com/track/28aZNGV1T8WLeeVNP4bswR' },
-  { nome: 'Catedral', artista: 'Torres', tipo: 'Single', capa: 'c/catedral.jpg', cor: '#1c4a63', link: 'https://hypeddit.com/ahw898' },
-  { nome: 'Cacos de Vidro', artista: 'PrinceTheRich', tipo: 'Álbum', capa: 'c/cacos.jpg', cor: '#6d1313', link: 'https://open.spotify.com/album/4en7n2OsuTpTIOw0pNet3R' },
-  { nome: 'Olha pra Cara do Tralha', artista: 'MC Visolli', tipo: 'Single', capa: 'c/tralha.jpg', cor: '#40288c', link: 'https://hypeddit.com/q1hg27' },
-  { nome: 'Ninguém Morre Me Devendo', artista: 'PrinceTheRich', tipo: 'Single', capa: 'c/nmmd.jpg', cor: '#7c1a10', link: 'https://hypeddit.com/52x8lk' },
-  { nome: 'Parte do Processo', artista: 'ENIOCARLOZ', tipo: 'Single', capa: 'c/processo.jpg', cor: '#8d5a20', link: 'https://open.spotify.com/track/5zwtCRFoT5t0LQi2fif35M' },
+  { nome: 'G.N.G', artista: 'GVILAS', tipo: 'Single', capa: 'c/gng.jpg', cor: '#4a1a0c', link: 'https://open.spotify.com/track/28aZNGV1T8WLeeVNP4bswR', trecho: 'gng' },
+  { nome: 'Catedral', artista: 'Torres', tipo: 'Single', capa: 'c/catedral.jpg', cor: '#1c4a63', link: 'https://hypeddit.com/ahw898', trecho: 'catedral' },
+  { nome: 'Cacos de Vidro', artista: 'PrinceTheRich', tipo: 'Álbum', capa: 'c/cacos.jpg', cor: '#6d1313', link: 'https://open.spotify.com/album/4en7n2OsuTpTIOw0pNet3R', trecho: 'cacos', faixa: 'Feio Igual Ronaldo' },
+  { nome: 'Olha pra Cara do Tralha', artista: 'MC Visolli', tipo: 'Single', capa: 'c/tralha.jpg', cor: '#40288c', link: 'https://hypeddit.com/q1hg27', trecho: 'tralha' },
+  { nome: 'Ninguém Morre Me Devendo', artista: 'PrinceTheRich', tipo: 'Single', capa: 'c/nmmd.jpg', cor: '#7c1a10', link: 'https://hypeddit.com/52x8lk', trecho: 'nmmd' },
+  { nome: 'Parte do Processo', artista: 'ENIOCARLOZ', tipo: 'Single', capa: 'c/processo.jpg', cor: '#8d5a20', link: 'https://open.spotify.com/track/5zwtCRFoT5t0LQi2fif35M', trecho: 'processo' },
   { nome: 'Parcela de Culpa', artista: 'ENIOCARLOZ', tipo: 'Single', capa: 'c/culpa.jpg', cor: '#5c5753', link: 'https://open.spotify.com/track/2EEVoOF9qfTDPmVnDHfcnE' },
 ];
 
@@ -41,3 +41,21 @@ export const VIDEOS = [
   ['registro', 'Registro x cadastro', 'Aprende aqui', 0],
 ];
 export const TIPOS = [['', 'Tudo'], ['Aprende aqui', 'Aprende aqui'], ['Processo', 'Processo'], ['Entrevista', 'Entrevistas'], ['Esquete', 'Esquetes']];
+
+// a história, em datas: [data, título, texto, foto]
+export const HISTORIA = [
+  ['28.11.25', 'Nasce a FrontRow', 'Em Pirituba, zona Oeste de São Paulo. Uma casa, um estúdio e a vontade de dar estrutura pra quem já tinha talento.', 'q/placa.jpg'],
+  ['13.06.26', 'Parcela de Culpa', 'ENIOCARLOZ, artista da casa, coloca a música na rua.', 'c/culpa.jpg'],
+  ['30.09.26', 'Parte do Processo', 'ENIOCARLOZ volta, agora com DANTASS.', 'c/processo.jpg'],
+  ['27.11.26', 'Catedral', 'Torres estreia o single produzido pelo m0sca.', 'c/catedral.jpg'],
+  ['28.11.26', 'Um ano de casa', 'O aniversário virou Front Camp: quatro artistas e um dia inteiro de estúdio.', 'q/camp.jpg'],
+];
+
+// [foto, nome, o que faz]; sem foto, entra o monograma
+export const EQUIPE = [
+  ['q/nill.jpg', 'Nill', 'Direção e operação'],
+  ['', 'Ponce', 'Direção e financeiro'],
+  ['q/enzo.jpg', 'Enzo', 'Direção criativa'],
+  ['q/gi.jpg', 'Gi', 'Direção de fotografia'],
+  ['f/mosca.jpg', 'm0sca', 'Produção musical'],
+];

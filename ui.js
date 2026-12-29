@@ -1,4 +1,4 @@
-import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS } from './dados.js?v=7';
+import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=8';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // quem desligou animações no aparelho vê a versão parada, com um botão para ligar
 const liga = $('#liga'), rotulo = () => {
@@ -113,6 +113,29 @@ const sec = $('#lancamentos'), qual = $('.qual'), fundo = $('.nome-fundo'), miud
 sec.style.setProperty('--n', LANCAMENTOS.length);
 miudas.innerHTML = LANCAMENTOS.map((l, i) => `<button type="button" aria-label="${l.nome}" data-vai="${i}"></button>`).join('');
 let disco = -1;
+// trecho de 24 segundos, só de música que já está nas plataformas
+const som = new Audio(), botaoTrecho = $('#trecho'), anel = $('#trecho .anda');
+som.preload = 'none';
+const rotuloTrecho = () => {
+  const l = LANCAMENTOS[disco] || {};
+  botaoTrecho.classList.toggle('toca', !!window.tocando);
+  botaoTrecho.querySelector('span').textContent = window.tocando ? 'Pausar' : l.faixa ? l.faixa : 'Ouvir trecho';
+  botaoTrecho.setAttribute('aria-label', `${window.tocando ? 'Pausar' : 'Ouvir'} um trecho de ${l.faixa || l.nome}`);
+};
+const paraTrecho = () => { som.pause(); window.tocando = false; anel.style.strokeDashoffset = 1; };
+window.tocaTrecho = () => {
+  const l = LANCAMENTOS[disco]; if (!l?.trecho) return;
+  if (window.tocando) { paraTrecho(); return rotuloTrecho(); }
+  const url = `a/${l.trecho}.m4a`;
+  if (!som.src.endsWith(url)) som.src = url;
+  som.currentTime = 0; window.tocando = true; rotuloTrecho();
+  som.play().catch(e => { if (e.name !== 'AbortError') { paraTrecho(); rotuloTrecho(); } });
+};
+botaoTrecho.onclick = () => window.tocaTrecho();
+som.ontimeupdate = () => { if (window.tocando && som.duration) anel.style.strokeDashoffset = 1 - som.currentTime / som.duration; };
+som.onended = () => { paraTrecho(); rotuloTrecho(); };
+new IntersectionObserver(es => { if (!es[0].isIntersecting && window.tocando) { paraTrecho(); rotuloTrecho(); } }).observe(sec);
+document.addEventListener('visibilitychange', () => { if (document.hidden && window.tocando) { paraTrecho(); rotuloTrecho(); } });
 window.discoAtual = () => disco;
 window.irDisco = i => {
   i = lim(i, 0, LANCAMENTOS.length - 1);
@@ -128,6 +151,7 @@ window.mudaDisco = (i, exato) => {
   qual.querySelector('p').textContent = `${l.artista} · ${l.tipo}`;
   qual.querySelector('a').href = l.link;
   fundo.textContent = l.artista;
+  paraTrecho(); botaoTrecho.hidden = !l.trecho; rotuloTrecho();
   sec.style.setProperty('--cor', l.cor);
   [...miudas.children].forEach((b, k) => b.classList.toggle('on', k === i));
   if (!mov.calmo) qual.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -135,6 +159,44 @@ window.mudaDisco = (i, exato) => {
 window.mudaDisco(0, 0);
 $$('[data-anda]').forEach(b => b.onclick = () => window.irDisco(disco + +b.dataset.anda));
 miudas.onclick = e => { if (e.target.dataset.vai) window.irDisco(+e.target.dataset.vai); };
+
+// ---------- menu do celular ----------
+const menu = $('#menu');
+$('#abre-menu').onclick = () => menu.showModal();
+menu.onclick = e => { if (e.target === menu || e.target.closest('.fecha')) return menu.close(); const a = e.target.closest('.links a'); if (a) { e.preventDefault(); menu.close(); $(a.getAttribute('href')).scrollIntoView(); } };
+addEventListener('resize', () => { if (menu.open && innerWidth > 1120) menu.close(); });
+
+// ---------- quem somos: as datas rolam como um contador ----------
+const linha = $('#linha'), conto = $('.conto'), passos = $('.passos');
+$('.data').innerHTML = [...HISTORIA[0][0]].map(c => c === '.' ? '<i class="ponto">.</i>' : `<i class="rola"><b>${[...'0123456789'].map(n => `<u>${n}</u>`).join('')}</b></i>`).join('');
+const rolos = $$('.data .rola b');
+$('.fotos').innerHTML = HISTORIA.map(h => `<img src="${h[3]}" alt="" loading="lazy">`).join('');
+passos.innerHTML = HISTORIA.map(() => '<i></i>').join('');
+const fotos = [...$('.fotos').children]; let parada = -1;
+function contaHistoria(p) {
+  const i = Math.min(HISTORIA.length - 1, Math.floor(p * HISTORIA.length));
+  [...passos.children].forEach((b, k) => b.style.setProperty('--c', lim(p * HISTORIA.length - k)));
+  if (i === parada) return;
+  parada = i;
+  const [data, nome, texto] = HISTORIA[i];
+  [...data.replaceAll('.', '')].forEach((n, k) => rolos[k].style.transform = `translateY(${-n * 10}%)`);
+  conto.children[0].textContent = nome; conto.children[1].textContent = texto;
+  fotos.forEach((f, k) => { f.className = k < i ? 'foi' : k === i ? 'agora' : 'vem'; f.style.setProperty('--k', k - i); });
+  if (!mov.calmo) conto.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+contaHistoria(0);
+
+// ---------- equipe: a primeira fileira ----------
+const fileira = $('.fileira');
+fileira.innerHTML = EQUIPE.map(([foto, nome, faz], i) => `<button type="button" class="lugar${foto ? '' : ' sem'}${i ? '' : ' on'}" aria-label="${nome}, ${faz}"><img src="${foto || 'img/frr.png'}" alt="" loading="lazy"><span><b class="${nome === 'm0sca' ? 'minus' : ''}">${nome.replace('0', '<span class="zero">0</span>')}</b>${faz}</span></button>`).join('');
+const acende = e => { const l = e.target.closest?.('.lugar'); if (l) [...fileira.children].forEach(x => x.classList.toggle('on', x === l)); };
+['pointerover', 'focusin', 'click'].forEach(t => fileira.addEventListener(t, acende));
+// no celular a fileira desliza: acende quem está no meio
+fileira.addEventListener('scroll', () => {
+  const m = innerWidth / 2, d = x => { const r = x.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - m); };
+  const perto = [...fileira.children].reduce((a, b) => d(b) < d(a) ? b : a);
+  [...fileira.children].forEach(x => x.classList.toggle('on', x === perto));
+}, { passive: true });
 
 // ---------- vídeos da casa ----------
 const rolo = $('.rolo');
@@ -236,7 +298,7 @@ casaFilme.setAttribute('muted', ''); casaFilme.setAttribute('playsinline', ''); 
 let emPe = null, casaToca = false, casaTravou = false;
 const casaTrocou = () => {
   const v = innerHeight > innerWidth; if (v === emPe) return;
-  emPe = v; casaFoto.src = `v/casa${v ? '_v' : ''}.jpg?v=6`; casaFilme.src = `v/casa${v ? '_v' : ''}.mp4?v=6`;
+  emPe = v; casaFoto.src = `v/casa${v ? '_v' : ''}.jpg?v=6`; casaFilme.src = `v/casa${v ? '_v' : ''}.mp4?v=8`;
   if (casaToca) tocaCasa();
 };
 const tocaCasa = () => { casaToca = true; casaFilme.play().then(() => casaTravou = false, () => { if (!casaToca) return; casaTravou = true; if (casaFilme.preload !== 'auto') { casaFilme.preload = 'auto'; if (!casaFilme.readyState) casaFilme.load(); } }); };
@@ -305,6 +367,9 @@ function quadro(agora) {
     conta.forEach((c, i) => c.classList.toggle('on', i === atual));
     serv.dataset.p = atual;
   }
+
+  r = linha.getBoundingClientRect();
+  if (r.top < h && r.bottom > 0) contaHistoria(lim(-r.top / (r.height - h)));
 
   // casa: o título é a janela, depois o vídeo toma a tela
   r = casa.getBoundingClientRect();

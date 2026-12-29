@@ -1,7 +1,7 @@
 // As duas cenas 3D do site: o microfone da abertura e a estante de lançamentos.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { LANCAMENTOS, mov } from './dados.js?v=7';
+import { LANCAMENTOS, mov } from './dados.js?v=8';
 
 const PI = Math.PI, V = (x, y) => new THREE.Vector2(x, y);
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -259,7 +259,7 @@ function estante() {
     const r = canvas.getBoundingClientRect();
     raio.setFromCamera(V((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam);
     const o = raio.intersectObjects(todos.children, true)[0];
-    if (o) { const i = itens.findIndex(x => { let q = o.object; while (q && q !== x.g) q = q.parent; return q; }); if (i >= 0) window.irDisco(i); }
+    if (o) { const i = itens.findIndex(x => { let q = o.object; while (q && q !== x.g) q = q.parent; return q; }); if (i >= 0) i === window.discoAtual() ? window.tocaTrecho() : window.irDisco(i); }
   });
 
   let cur = 0, mx = 0, my = 0, entra = 0, antes = 0;
@@ -285,7 +285,7 @@ function estante() {
       g.rotation.set(-my * .1 * (1 - perto) + .02, -s * perto * 1.12 + (1 - perto) * (-.22 + mx * .3) + (1 - entra) * 3, (1 - perto) * -.035);
       const fora = lim(1 - m * 2.2);
       d.position.x = 1.28 * fora * fora * (3 - 2 * fora);
-      d.rotation.z = 0; selo.rotation.z -= dt * (1.2 + 2.2 * fora);
+      d.rotation.z = 0; selo.rotation.z -= dt * (window.tocando ? 3.5 : 1.2 + 2.2 * fora);
     });
     window.mudaDisco?.(Math.round(cur), cur);
     render.render(cena, cam);
