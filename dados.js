@@ -2,7 +2,7 @@
 // movimento ligado ou parado; muda na hora pelo botão, sem recarregar
 export const mov = { calmo: document.documentElement.classList.contains('calmo') };
 
-export const ZAP = '5511914114932';
+export const ZAP = '5511996526693';
 
 export const LANCAMENTOS = [
   { nome: 'G.N.G', artista: 'GVILAS', tipo: 'Single', capa: 'c/gng.jpg', cor: '#4a1a0c', link: 'https://open.spotify.com/track/28aZNGV1T8WLeeVNP4bswR', trecho: 'gng' },
@@ -11,7 +11,7 @@ export const LANCAMENTOS = [
   { nome: 'Olha pra Cara do Tralha', artista: 'MC Visolli', tipo: 'Single', capa: 'c/tralha.jpg', cor: '#40288c', link: 'https://hypeddit.com/q1hg27', trecho: 'tralha' },
   { nome: 'Ninguém Morre Me Devendo', artista: 'PrinceTheRich', tipo: 'Single', capa: 'c/nmmd.jpg', cor: '#7c1a10', link: 'https://hypeddit.com/52x8lk', trecho: 'nmmd' },
   { nome: 'Parte do Processo', artista: 'ENIOCARLOZ', tipo: 'Single', capa: 'c/processo.jpg', cor: '#8d5a20', link: 'https://open.spotify.com/track/5zwtCRFoT5t0LQi2fif35M', trecho: 'processo' },
-  { nome: 'Parcela de Culpa', artista: 'ENIOCARLOZ', tipo: 'Single', capa: 'c/culpa.jpg', cor: '#5c5753', link: 'https://open.spotify.com/track/2EEVoOF9qfTDPmVnDHfcnE' },
+  { nome: 'Parcela de Culpa', artista: 'ENIOCARLOZ', tipo: 'Single', capa: 'c/culpa.jpg', cor: '#5c5753', link: 'https://open.spotify.com/track/2EEVoOF9qfTDPmVnDHfcnE', trecho: 'culpa' },
 ];
 
 // [id, nome, papel, inclinação]

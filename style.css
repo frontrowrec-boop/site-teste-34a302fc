@@ -22,9 +22,11 @@ section{position:relative;padding:clamp(90px,14vh,170px) var(--pad)}
 .tit.in i{opacity:1;transform:none}
 
 header{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px var(--pad);transition:background-color .3s}
-.marca{padding:9px 16px;margin-left:-16px;border-radius:99px;transition:background-color .3s}
-.solido .marca{background:#17110e}
-.marca img{display:block;width:clamp(132px,13vw,184px)}
+.marca{padding:9px 0}
+header:before{content:"";position:absolute;z-index:-1;inset:0 0 -34px;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(rgba(0,0,0,.82),rgba(0,0,0,.5) 48%,transparent)}
+.solido:before{opacity:1}.sobre-claro:before{opacity:0}
+.marca img{display:block;width:clamp(132px,13vw,184px);height:auto;transition:filter .25s}
+.sobre-claro .marca img{filter:brightness(0)}
 nav{display:flex;gap:4px;background:#17110e;border-radius:99px;padding:5px}
 nav a{padding:8px 16px;border-radius:99px;font-size:14px;color:#cfc3b8;white-space:nowrap}
 nav a:hover{background:var(--areia);color:#000}
@@ -73,8 +75,9 @@ h1 .l:nth-child(2) i{animation-delay:.14s}
 .painel .pilula:hover{background:var(--o);color:#000}
 .painel>img{position:absolute;left:50%;bottom:-3vh;height:min(54vh,64vw);z-index:2;transform:translate(calc(-50% + var(--e)*46vw),calc(var(--d)*-5vh)) rotate(calc(var(--e)*24deg));filter:drop-shadow(0 30px 34px rgba(20,8,3,.42))}
 .conta{position:absolute;z-index:5;left:var(--pad);bottom:30px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;list-style:none;font-size:13px;font-weight:600}
-.conta li{padding:7px 14px;border-radius:99px;background:rgba(0,0,0,.5);color:#d9c6b8;transition:background-color .3s,color .3s}
-.conta li.on{background:#170d09;color:#fff}
+.conta button{font:inherit;border:0;cursor:pointer;padding:12px 18px;border-radius:99px;background:rgba(0,0,0,.5);color:#eadccf;transition:background-color .3s,color .3s}
+.conta button:hover{background:rgba(0,0,0,.72);color:#fff}
+.conta button.on{background:#170d09;color:#fff}
 
 /* ---------- pacotes ---------- */
 .pac{display:grid;grid-template-columns:1fr 1.25fr;gap:22px;max-width:1160px;margin:64px auto 0;perspective:1500px}
@@ -375,7 +378,7 @@ footer a:hover{color:var(--ink)}
   .painel h2{font-size:min(15.5vw,11vh)}
   .painel>img{height:auto;width:112vw;max-width:560px;bottom:9vh}
   .fantasma{bottom:6vh;font-size:44vw}
-  .conta{left:0;right:0;bottom:18px;flex-direction:row;justify-content:center;gap:4px;font-size:11px;padding:0 8px}.conta li{padding:6px 10px}
+  .conta{left:0;right:0;bottom:18px;flex-direction:row;justify-content:center;gap:4px;font-size:11px;padding:0 8px}.conta button{padding:13px 11px}
   .pac{grid-template-columns:minmax(0,1fr);margin-top:44px}
   #cartas{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:40px}
   .face{border-radius:16px}

@@ -1,4 +1,4 @@
-import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=12';
+import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=13';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // quem desligou animações no aparelho vê a versão parada, com um botão para ligar
 const liga = $('#liga'), rotulo = () => {
@@ -45,7 +45,7 @@ ARTISTAS.forEach(([id, nome, papel, r]) => {
   d.className = 'carta'; d.dataset.id = id; d.style.setProperty('--r', r + 'deg');
   const cls = id === 'mosca' ? 'nome-c minus' : 'nome-c';
   const rotulo = nome.replace('0', '<span class="zero">0</span>'); // na Anton o zero parece a letra O
-  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp?v=12" alt="" loading="lazy">`
+  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp?v=13" alt="" loading="lazy">`
     : `<video class="cheio" src="m/${id}.mp4" poster="m/${id}.jpg" muted loop playsinline preload="none"></video>`;
   d.innerHTML = `<button type="button" aria-label="Virar o cartão de ${nome}">
     <span class="face frente"><img src="f/${id}.jpg" alt="${nome}" loading="lazy">
@@ -87,7 +87,7 @@ function virar(d) {
 function animar(d) {
   const id = d.dataset.id;
   filme = document.createElement('video');
-  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4?v=12`;
+  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4?v=13`;
   // alinha o boneco em movimento com o parado (mesmos pés, mesma altura)
   const [cx, topo, base] = GIRA[id], [chao, corpo] = d.closest('.cracha') ? [16.5, 64] : [8, 76], alt = corpo * 1120 / (base - topo);
   tela.style.height = alt + '%';
@@ -230,10 +230,10 @@ EQUIPE.forEach(([id, nome, faz, insta, foto], i) => {
   d.innerHTML = `<div class="cred" data-balanca><img class="cordao" src="img/cordao_${i % 2 ? 'b' : 'a'}.webp" alt="" draggable="false" loading="lazy">
     <div class="cracha" data-id="${id}">
       <button type="button" aria-label="Virar a credencial de ${nome}, ${faz}">
-        <span class="face frente"><span class="topo"><img src="img/wordmark.png" alt=""><em>Equipe</em></span>
+        <span class="face frente"><span class="topo"><img src="img/logo.svg" alt=""><em>Equipe</em></span>
           <span class="retrato"><img src="${foto}" alt="" loading="lazy" draggable="false"></span>
           <span class="quem"><b class="${cls}">${n}</b>${faz}<small>@${insta}</small></span></span>
-        <span class="face verso"><b class="${cls}">${n}</b><img class="boneco" src="d/${id}_sel.webp?v=12" alt="" loading="lazy" draggable="false"></span>
+        <span class="face verso"><b class="${cls}">${n}</b><img class="boneco" src="d/${id}_sel.webp?v=13" alt="" loading="lazy" draggable="false"></span>
       </button>
       <a class="insta" href="https://www.instagram.com/${insta}/" target="_blank" rel="noopener" aria-label="Instagram de ${nome}">Ver no Instagram ↗</a>
     </div></div>`;
@@ -396,12 +396,19 @@ const solta = () => {
 
 // ---------- rolagem ----------
 const barra = $('header'), serv = $('#servicos'), paineis = $$('.painel'), conta = [...$('.conta').children];
+let marcaX = 0;
+const medeMarca = () => { const m = $('.marca img').getBoundingClientRect(); marcaX = (m.left + m.right) / 2; }; medeMarca(); addEventListener('resize', medeMarca);
+conta.forEach((b, i) => b.onclick = () => {   // tocar no nome leva direto ao serviço
+  const topo = serv.getBoundingClientRect().top + scrollY, curso = serv.offsetHeight - innerHeight;
+  scrollTo({ top: topo + curso * (i ? i + .4 : .15) / paineis.length, behavior: mov.calmo ? 'auto' : 'smooth' });
+});
 const casa = $('#casa'), fala = $('.fala');
 let ultimo = 0, rolAntes = scrollY;
 function quadro(agora) {
   const h = innerHeight, dt = Math.min(.04, (agora - ultimo) / 1000), rol = scrollY - rolAntes;
   ultimo = agora; rolAntes = scrollY; passeia(agora, dt);
   barra.classList.toggle('solido', scrollY > h * .6);
+  let claro = false;   // sobre painel claro o logo fica preto
 
   let r = frase.getBoundingClientRect();
   if (r.top < h * 1.2 && r.bottom > -h) {
@@ -422,10 +429,13 @@ function quadro(agora) {
       el.style.visibility = e <= 0 ? 'hidden' : 'visible';
       el.style.setProperty('--e', 1 - e); el.style.setProperty('--d', dentro.toFixed(3));
       if (e > .5) atual = i;
+      if (r.top < 40 && r.bottom > 40 && (1 - e) * innerWidth < marcaX) claro = i !== 2;
     });
-    conta.forEach((c, i) => c.classList.toggle('on', i === atual));
+    conta.forEach((c, i) => { c.classList.toggle('on', i === atual); c.setAttribute('aria-pressed', i === atual); });
     serv.dataset.p = atual;
   }
+
+  barra.classList.toggle('sobre-claro', claro);
 
   // casa: o título é a janela, depois o vídeo toma a tela
   r = casa.getBoundingClientRect();
