@@ -1,4 +1,4 @@
-import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=8';
+import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=10';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // quem desligou animações no aparelho vê a versão parada, com um botão para ligar
 const liga = $('#liga'), rotulo = () => {
@@ -166,25 +166,44 @@ $('#abre-menu').onclick = () => menu.showModal();
 menu.onclick = e => { if (e.target === menu || e.target.closest('.fecha')) return menu.close(); const a = e.target.closest('.links a'); if (a) { e.preventDefault(); menu.close(); $(a.getAttribute('href')).scrollIntoView(); } };
 addEventListener('resize', () => { if (menu.open && innerWidth > 1120) menu.close(); });
 
-// ---------- quem somos: as datas rolam como um contador ----------
-const linha = $('#linha'), conto = $('.conto'), passos = $('.passos');
+// ---------- quem somos: as datas passam para o lado ----------
+const linha = $('#linha'), conto = $('.conto'), datas = $('.datas'), monte = $('.fotos'), setas = $$('[data-ano]');
 $('.data').innerHTML = [...HISTORIA[0][0]].map(c => c === '.' ? '<i class="ponto">.</i>' : `<i class="rola"><b>${[...'0123456789'].map(n => `<u>${n}</u>`).join('')}</b></i>`).join('');
 const rolos = $$('.data .rola b');
-$('.fotos').innerHTML = HISTORIA.map(h => `<img src="${h[3]}" alt="" loading="lazy">`).join('');
-passos.innerHTML = HISTORIA.map(() => '<i></i>').join('');
-const fotos = [...$('.fotos').children]; let parada = -1;
-function contaHistoria(p) {
-  const i = Math.min(HISTORIA.length - 1, Math.floor(p * HISTORIA.length));
-  [...passos.children].forEach((b, k) => b.style.setProperty('--c', lim(p * HISTORIA.length - k)));
+monte.innerHTML = HISTORIA.map(h => `<img src="${h[3]}" alt="" loading="lazy" draggable="false">`).join('');
+datas.innerHTML = HISTORIA.map((h, i) => `<button type="button" data-i="${i}" aria-label="${h[0]}, ${h[1]}">${h[0]}</button>`).join('');
+const fotos = [...monte.children]; let parada = -1;
+function vaiData(i, sentido = 0) {
+  i = Math.max(0, Math.min(HISTORIA.length - 1, i));
+  linha.style.setProperty('--x', '0px');
   if (i === parada) return;
   parada = i;
   const [data, nome, texto] = HISTORIA[i];
   [...data.replaceAll('.', '')].forEach((n, k) => rolos[k].style.transform = `translateY(${-n * 10}%)`);
   conto.children[0].textContent = nome; conto.children[1].textContent = texto;
-  fotos.forEach((f, k) => { f.className = k < i ? 'foi' : k === i ? 'agora' : 'vem'; f.style.setProperty('--k', k - i); });
-  if (!mov.calmo) conto.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  fotos.forEach((f, k) => { f.className = k < i ? 'foi' : k === i ? 'agora' : k > i + 2 ? 'longe' : 'vem'; f.style.setProperty('--k', k - i); });
+  [...datas.children].forEach((b, k) => { b.classList.toggle('on', k === i); k === i ? b.setAttribute('aria-current', 'date') : b.removeAttribute('aria-current'); });
+  const b = datas.children[i]; datas.scrollTo({ left: b.offsetLeft - (datas.clientWidth - b.offsetWidth) / 2, behavior: mov.calmo || !sentido ? 'auto' : 'smooth' });
+  setas[0].disabled = !i; setas[1].disabled = i === HISTORIA.length - 1;
+  if (sentido && !mov.calmo) conto.animate([{ opacity: 0, transform: `translateX(${sentido * 50}px)` }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
-contaHistoria(0);
+vaiData(0);
+setas.forEach(b => b.onclick = () => vaiData(parada + +b.dataset.ano, +b.dataset.ano));
+datas.onclick = e => { const b = e.target.closest('[data-i]'); if (b) vaiData(+b.dataset.i, Math.sign(b.dataset.i - parada) || 1); };
+linha.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); vaiData(parada + d, d); } });
+{ // arrastar para o lado, com o dedo ou com o mouse
+  const area = linha.querySelector('.miolo'); let x0 = null, dx = 0;
+  area.addEventListener('pointerdown', e => { if (e.button) return; x0 = e.clientX; dx = 0; linha.classList.add('puxa'); area.setPointerCapture(e.pointerId); });
+  area.addEventListener('pointermove', e => { if (x0 !== null) { dx = e.clientX - x0; linha.style.setProperty('--x', `${dx * .6}px`); } });
+  const solta = e => {
+    if (x0 === null) return;
+    x0 = null; linha.classList.remove('puxa');
+    const d = e.type === 'pointerup' && Math.abs(dx) > 45 ? -Math.sign(dx) : 0;
+    d ? vaiData(parada + d, d) : linha.style.setProperty('--x', '0px');
+    if (e.type === 'pointerup' && Math.abs(dx) < 6 && e.composedPath && document.elementsFromPoint(e.clientX, e.clientY).includes(monte)) vaiData(parada + 1, 1);
+  };
+  area.addEventListener('pointerup', solta); area.addEventListener('pointercancel', solta);
+}
 
 // ---------- equipe: a primeira fileira ----------
 const fileira = $('.fileira');
@@ -367,9 +386,6 @@ function quadro(agora) {
     conta.forEach((c, i) => c.classList.toggle('on', i === atual));
     serv.dataset.p = atual;
   }
-
-  r = linha.getBoundingClientRect();
-  if (r.top < h && r.bottom > 0) contaHistoria(lim(-r.top / (r.height - h)));
 
   // casa: o título é a janela, depois o vídeo toma a tela
   r = casa.getBoundingClientRect();

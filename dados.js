@@ -45,16 +45,22 @@ export const TIPOS = [['', 'Tudo'], ['Aprende aqui', 'Aprende aqui'], ['Processo
 // a história, em datas: [data, título, texto, foto]
 export const HISTORIA = [
   ['28.11.25', 'Nasce a FrontRow', 'Em Pirituba, zona Oeste de São Paulo. Uma casa, um estúdio e a vontade de dar estrutura pra quem já tinha talento.', 'q/placa.jpg'],
+  ['06.12.25', 'H.D. Musical Camp', 'Uma semana depois, já tinha camp: um fim de semana com artistas e produtores no mesmo lugar, criando e trocando ideia.', 'q/hd.jpg'],
   ['13.06.26', 'Parcela de Culpa', 'ENIOCARLOZ, artista da casa, coloca a música na rua.', 'c/culpa.jpg'],
+  ['02.09.26', 'Dia de ensaio', 'O estúdio também é lugar de preparar o show. Câmera ligada e som no talo.', 'q/ensaio.jpg'],
   ['30.09.26', 'Parte do Processo', 'ENIOCARLOZ volta, agora com DANTASS.', 'c/processo.jpg'],
+  ['31.10.26', 'Ninguém Morre Me Devendo', 'PrinceTheRich e m0sca abrem o caminho do álbum.', 'c/nmmd.jpg'],
+  ['06.11.26', 'Olha pra Cara do Tralha', 'MC Visolli solta o single.', 'c/tralha.jpg'],
+  ['13.11.26', 'Cacos de Vidro', 'Sai o álbum do PrinceTheRich.', 'c/cacos.jpg'],
   ['27.11.26', 'Catedral', 'Torres estreia o single produzido pelo m0sca.', 'c/catedral.jpg'],
   ['28.11.26', 'Um ano de casa', 'O aniversário virou Front Camp: quatro artistas e um dia inteiro de estúdio.', 'q/camp.jpg'],
+  ['20.12.26', 'G.N.G', 'GVILAS fecha o ano com música nova.', 'c/gng.jpg'],
 ];
 
 // [foto, nome, o que faz]; sem foto, entra o monograma
 export const EQUIPE = [
-  ['q/nill.jpg', 'Nill', 'Direção e operação'],
-  ['', 'Ponce', 'Direção e financeiro'],
+  ['q/nill.jpg?v=10', 'Nill', 'Direção e operação'],
+  ['q/ponce.jpg', 'Ponce', 'Direção e financeiro'],
   ['q/enzo.jpg', 'Enzo', 'Direção criativa'],
   ['q/gi.jpg', 'Gi', 'Direção de fotografia'],
   ['f/mosca.jpg', 'm0sca', 'Produção musical'],
