@@ -384,7 +384,7 @@ footer a:hover{color:var(--ink)}
   .base{flex-direction:column;align-items:center;text-align:center;gap:14px;bottom:22px}
   .base p{font-size:15px}
   .tit{font-size:15.2vw}
-  #fim .tit{font-size:21.5vw}
+  #fim .tit{font-size:calc((100vw - 48px)/4.12)}
   #servicos{height:420vh}
   .painel h2{font-size:min(15.5vw,11vh)}
   .painel>img{height:auto;width:112vw;max-width:560px;bottom:9vh}

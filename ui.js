@@ -1,4 +1,4 @@
-import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=15';
+import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=16';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // quem desligou animações no aparelho vê a versão parada, com um botão para ligar
 const liga = $('#liga'), rotulo = () => {
@@ -26,6 +26,9 @@ $$('.tit').forEach(t => {
   });
 });
 
+// "A PRÓXIMA" nunca se separa: o Nill anda do A até o M
+{ const [a, b] = $$('#fim .tit .pal'), j = document.createElement('span'); j.className = 'pal'; a.before(j); j.append(a, ' ', b); }
+
 // ---------- onda de imagens ----------
 const onda = $('#onda');
 ['f/torres.jpg', 'c/catedral.jpg', 'f/lipeh.jpg', 'c/cacos.jpg', 'f/mosca.jpg', 'c/gng.jpg', null, 'f/prince.jpg', 'c/processo.jpg', 'f/enio.jpg', 'c/tralha.jpg', 'f/lazzaro.jpg', 'c/culpa.jpg'].forEach(s => {
@@ -45,7 +48,7 @@ ARTISTAS.forEach(([id, nome, papel, r]) => {
   d.className = 'carta'; d.dataset.id = id; d.style.setProperty('--r', r + 'deg');
   const cls = id === 'mosca' ? 'nome-c minus' : 'nome-c';
   const rotulo = nome.replace('0', '<span class="zero">0</span>'); // na Anton o zero parece a letra O
-  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp?v=15" alt="" loading="lazy">`
+  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp?v=16" alt="" loading="lazy">`
     : `<video class="cheio" src="m/${id}.mp4" poster="m/${id}.jpg" muted loop playsinline preload="none"></video>`;
   d.innerHTML = `<button type="button" aria-label="Virar o cartão de ${nome}">
     <span class="face frente"><img src="f/${id}.jpg" alt="${nome}" loading="lazy">
@@ -87,7 +90,7 @@ function virar(d) {
 function animar(d) {
   const id = d.dataset.id;
   filme = document.createElement('video');
-  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4?v=15`;
+  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4?v=16`;
   // alinha o boneco em movimento com o parado (mesmos pés, mesma altura)
   const [cx, topo, base] = GIRA[id], [chao, corpo] = d.closest('.cracha') ? [16.5, 64] : [8, 76], alt = corpo * 1120 / (base - topo);
   tela.style.height = alt + '%';
@@ -233,7 +236,7 @@ EQUIPE.forEach(([id, nome, faz, insta, foto], i) => {
         <span class="face frente"><span class="topo"><img src="img/logo.svg" alt=""><em>Equipe</em></span>
           <span class="retrato"><img src="${foto}" alt="" loading="lazy" draggable="false"></span>
           <span class="quem"><b class="${cls}">${n}</b>${faz}<small>@${insta}</small></span></span>
-        <span class="face verso"><b class="${cls}">${n}</b><img class="boneco" src="d/${id}_sel.webp?v=15" alt="" loading="lazy" draggable="false"></span>
+        <span class="face verso"><b class="${cls}">${n}</b><img class="boneco" src="d/${id}_sel.webp?v=16" alt="" loading="lazy" draggable="false"></span>
       </button>
       <a class="insta" href="https://www.instagram.com/${insta}/" target="_blank" rel="noopener" aria-label="Instagram de ${nome}">Ver no Instagram ↗</a>
     </div></div>`;
@@ -473,7 +476,7 @@ requestAnimationFrame(quadro);
     { id: 'mosca', w: 222, h: 640, k: 1.2, x: .05, y: .41, chao: 1 }
   ];
   // a cena: um vídeo só, em cima as cores e embaixo o recorte. Cada peça: x, y, largura e altura no vídeo, ponto que encosta na letra, pontos por "em"
-  const CENA = { arq: 'd/equipe_letras.mp4?v=15', w: 1200, h: 838, p: {nill: [0, 0, 1200, 392, 41, 374, 293.33], zocks: [0, 392, 270, 446, 135, 262, 340], ponce: [270, 392, 340, 446, 318, 420, 340], higi: [610, 392, 365, 446, 48, 420, 340], mosca: [975, 392, 225, 446, 16, 178, 340]} };/*CENA*/
+  const CENA = { arq: 'd/equipe_letras.mp4?v=16', w: 1200, h: 838, p: {nill: [0, 0, 1200, 392, 41, 374, 293.33], zocks: [0, 392, 270, 446, 135, 262, 340], ponce: [270, 392, 340, 446, 318, 420, 340], higi: [610, 392, 365, 446, 48, 420, 340], mosca: [975, 392, 225, 446, 16, 178, 340]} };/*CENA*/
   for (const p of GENTE) {
     p.el = document.createElement('div'); p.el.className = 'bonequinho' + (p.chao ? ' chao' : '');
     p.el.innerHTML = `<img src="d/fim/${p.id}.webp" alt="" width="${p.w}" height="${p.h}">`;
@@ -481,7 +484,7 @@ requestAnimationFrame(quadro);
   }
   const palco = document.createElement('canvas'); palco.className = 'andando'; galera.append(palco);
   const g = CENA.w ? palco.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true }) : null;
-  let filme = null, visto = -1, laco = 0, onde = {}, area = null, tocou = false;
+  let filme = null, vez = 0, onde = {}, area = null, tocou = false, temQuadro = false;
   // posição dentro da seção, sem contar as animações das letras
   const lugar = e => { let x = 0, y = 0, n = e; while (n && n !== fim) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { x, y, w: e.offsetWidth, h: e.offsetHeight }; };
   const poe = () => {
@@ -506,7 +509,7 @@ requestAnimationFrame(quadro);
     const cw = Math.round(area.w * dpr), ch = Math.round(area.h * dpr);
     palco.style.cssText = `top:${y0}px;width:${area.w}px;height:${area.h}px`;
     if (palco.width !== cw || palco.height !== ch) { palco.width = cw; palco.height = ch; }
-    pinta(true);
+    desenha();
   };
   let pr, uOnde, uPeca;
   if (g) {
@@ -521,12 +524,11 @@ requestAnimationFrame(quadro);
     for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v);
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
   }
-  function pinta(jaTem) {
-    if (!g || !filme || filme.readyState < 2 || !area) return;
-    if (!jaTem && filme.currentTime === visto) return;
-    visto = filme.currentTime;
+  const sobe = f => { g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, f); temQuadro = true; desenha(); };
+  function desenha() {
+    if (!g || !area) return;
     g.viewport(0, 0, palco.width, palco.height); g.clear(g.COLOR_BUFFER_BIT);
-    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, filme);
+    if (!temQuadro) return;
     for (const id in CENA.p) {
       const [x, y, w, h, ax, ay, em] = CENA.p[id], e = onde.em / em, [px, py] = onde[id];
       g.uniform4f(uPeca, (x + .5) / CENA.w, (y + .5) / CENA.h, (w - 1) / CENA.w, (h - 1) / CENA.h);
@@ -534,28 +536,102 @@ requestAnimationFrame(quadro);
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     }
   }
-  const roda = () => { pinta(); laco = filme.ended || filme.paused ? 0 : requestAnimationFrame(roda); };
-  const foto = () => { filme?.pause(); galera.className = 'nasletras'; };   // sem movimento: todo mundo já na pose
-  const carrega = () => {
-    if (filme || !g) return;
-    filme = document.createElement('video'); filme.muted = filme.playsInline = true; filme.preload = 'auto'; filme.src = CENA.arq;
-    filme.onended = () => { pinta(true); galera.classList.add('parou'); };
-    filme.onerror = () => { filme = null; foto(); };
+  const espera = ms => new Promise(r => setTimeout(r, ms)), quadro = () => new Promise(requestAnimationFrame);
+  const para = () => { vez++; filme?.pause(); temQuadro = false; };
+  const foto = () => { para(); galera.className = 'nasletras'; };   // sem movimento: todo mundo já na pose
+  const acabou = () => galera.classList.add('parou');
+  // baixa tudo antes de a pessoa chegar, para a cena começar na hora
+  let pronto = null;
+  const carrega = () => pronto ||= (async () => {
+    const pega = u => fetch(u).then(r => r.ok ? r : Promise.reject());
+    const [bytes, mapa] = await Promise.all([pega(CENA.arq).then(r => r.arrayBuffer()).catch(() => null), pega(CENA.arq.replace('.mp4', '.json')).then(r => r.json()).catch(() => null)]);
+    filme = document.createElement('video'); filme.muted = filme.playsInline = true; filme.preload = 'auto'; filme.className = 'fora';
+    filme.setAttribute('muted', ''); filme.setAttribute('playsinline', '');
+    filme.onerror = () => { if (filme.src.startsWith('blob:')) filme.src = CENA.arq; };
+    filme.src = bytes ? URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' })) : CENA.arq;
+    document.body.append(filme);
+    if (!bytes) pronto = null;
+    return { bytes, mapa };
+  })();
+  // 1º jeito: o vídeo toca normalmente
+  const peloVideo = async n => {
+    try {
+      filme.currentTime = 0;
+      await Promise.race([filme.play(), espera(1500).then(() => Promise.reject())]);
+      for (let i = 0; filme.currentTime < .02; i++) { if (i > 24) throw 0; await espera(50); }
+    } catch { if (n === vez) filme.pause(); return false; }
+    (async () => {
+      let visto = -1;
+      while (n === vez) {
+        if (filme.currentTime !== visto) { visto = filme.currentTime; sobe(filme); }
+        if (filme.ended) return acabou();
+        if (filme.paused) { const de = filme.currentTime; return await porQuadros(n, de) || await pelaAgulha(n, de) || (n === vez && foto()); }
+        await quadro();
+      }
+    })();
+    return true;
   };
-  const cena = () => {
-    if (!g || mov.calmo) return foto();
-    carrega(); tocou = true; galera.className = 'nasletras anda'; cancelAnimationFrame(laco);
-    filme.currentTime = 0;
-    filme.play().then(() => { laco = requestAnimationFrame(roda); }).catch(foto);
+  // 2º jeito: o celular proibiu o vídeo de tocar sozinho (bateria fraca, por exemplo). O site abre os quadros por conta própria
+  const porQuadros = async (n, de = 0) => {
+    const { bytes, mapa } = await carrega();
+    if (!bytes || !mapa || !window.VideoDecoder) return false;
+    const fila = [], N = mapa.t.length, fim = (N - 1) / mapa.fps; let dec = null, erro = false, i = 0, pos = mapa.pos, vazou = false, t = de, antes = 0, mostrou = false;
+    try {
+      const desc = Uint8Array.from(atob(mapa.desc), c => c.charCodeAt(0));
+      dec = new VideoDecoder({ output: f => fila.push(f), error: () => { erro = true; } });
+      dec.configure({ codec: mapa.codec, codedWidth: mapa.w, codedHeight: mapa.h, description: desc });
+      const limite = performance.now() + 2500;
+      while (n === vez) {
+        const agora = performance.now();
+        if (erro || (!mostrou && agora > limite)) throw 0;
+        while (i < N && dec.decodeQueueSize < 4 && fila.length < 5) {
+          dec.decode(new EncodedVideoChunk({ type: mapa.k.includes(i) ? 'key' : 'delta', timestamp: Math.round(i * 1e6 / mapa.fps), data: new Uint8Array(bytes, pos, mapa.t[i]) }));
+          pos += mapa.t[i++];
+        }
+        if (i === N && !vazou) { vazou = true; dec.flush().catch(() => {}); }
+        if (mostrou && fila.length) t += Math.min((agora - antes) / 1000, .1);
+        antes = agora;
+        let f = null;
+        while (fila.length && fila[0].timestamp / 1e6 <= t + .004) { f?.close(); f = fila.shift(); }
+        if (f) {
+          const s = f.timestamp / 1e6;
+          if (s >= de - .04) { try { sobe(f); } finally { f.close(); } mostrou = true; } else f.close();
+          if (s >= fim - .01) { acabou(); return true; }
+        }
+        await quadro();
+      }
+      return true;
+    } catch { return false; } finally { fila.forEach(f => f.close()); try { dec?.close(); } catch {} }
+  };
+  // 3º jeito: puxa o vídeo quadro a quadro, sem dar play
+  const pelaAgulha = async (n, de = 0) => {
+    filme.load();
+    for (let i = 0; filme.readyState < 2; i++) { if (i > 50 || n !== vez) return n !== vez; await espera(50); }
+    let t = de, antes = performance.now(), parado = 0;
+    while (n === vez) {
+      const agora = performance.now(), dt = Math.min((agora - antes) / 1000, .1); antes = agora;
+      if (filme.seeking) { t += dt; if ((parado += dt) > 2) return false; }
+      else { parado = 0; sobe(filme); if (filme.currentTime >= filme.duration - .06) { acabou(); return true; } t += dt; filme.currentTime = Math.min(t, filme.duration - .03); }
+      await quadro();
+    }
+    return true;
+  };
+  const cena = async toque => {
+    if (!g || (mov.calmo && !toque)) return foto();
+    para(); const n = vez; tocou = true; desenha(); galera.className = 'nasletras anda';
+    if (!filme) await carrega();
+    if (n !== vez) return;
+    for (const jeito of [peloVideo, porQuadros, pelaAgulha]) { if (await jeito(n).catch(() => false) || n !== vez) return; }
+    foto();
   };
   if (g) {
     if (!mov.calmo) galera.classList.add('anda');
-    new IntersectionObserver(([e]) => { if (e.isIntersecting && !mov.calmo) carrega(); }, { rootMargin: '120% 0px' }).observe(tit);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !mov.calmo) carrega(); }, { rootMargin: '250% 0px' }).observe(tit);
     new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) { tocou = false; filme?.pause(); if (!mov.calmo) { g.clear(g.COLOR_BUFFER_BIT); galera.className = 'nasletras anda'; } }
-      else if (e.intersectionRatio > .75 && !tocou) { tocou = true; setTimeout(() => tocou && cena(), 1000); }
-    }, { threshold: [0, .8] }).observe(tit);
-    tit.addEventListener('click', cena);
+      if (!e.isIntersecting) { tocou = false; if (!mov.calmo) { para(); desenha(); galera.className = 'nasletras anda'; } }
+      else if (e.intersectionRatio > .5 && !tocou && !mov.calmo) { tocou = true; setTimeout(() => tocou && cena(), 350); }
+    }, { threshold: [0, .55] }).observe(tit);
+    tit.addEventListener('click', () => cena(true));
     addEventListener('movimento', () => { tocou = false; mov.calmo ? foto() : cena(); });
   }
   poe(); document.fonts?.ready.then(poe); addEventListener('resize', poe); new ResizeObserver(poe).observe(tit);
