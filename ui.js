@@ -1,4 +1,4 @@
-import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=13';
+import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS, HISTORIA, EQUIPE } from './dados.js?v=14';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // quem desligou animações no aparelho vê a versão parada, com um botão para ligar
 const liga = $('#liga'), rotulo = () => {
@@ -45,7 +45,7 @@ ARTISTAS.forEach(([id, nome, papel, r]) => {
   d.className = 'carta'; d.dataset.id = id; d.style.setProperty('--r', r + 'deg');
   const cls = id === 'mosca' ? 'nome-c minus' : 'nome-c';
   const rotulo = nome.replace('0', '<span class="zero">0</span>'); // na Anton o zero parece a letra O
-  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp?v=13" alt="" loading="lazy">`
+  const verso = GIRA[id] ? `<img class="boneco" src="d/${id}_sel.webp?v=14" alt="" loading="lazy">`
     : `<video class="cheio" src="m/${id}.mp4" poster="m/${id}.jpg" muted loop playsinline preload="none"></video>`;
   d.innerHTML = `<button type="button" aria-label="Virar o cartão de ${nome}">
     <span class="face frente"><img src="f/${id}.jpg" alt="${nome}" loading="lazy">
@@ -87,7 +87,7 @@ function virar(d) {
 function animar(d) {
   const id = d.dataset.id;
   filme = document.createElement('video');
-  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4?v=13`;
+  filme.muted = filme.loop = filme.playsInline = true; filme.src = `d/${id}_gira.mp4?v=14`;
   // alinha o boneco em movimento com o parado (mesmos pés, mesma altura)
   const [cx, topo, base] = GIRA[id], [chao, corpo] = d.closest('.cracha') ? [16.5, 64] : [8, 76], alt = corpo * 1120 / (base - topo);
   tela.style.height = alt + '%';
@@ -233,7 +233,7 @@ EQUIPE.forEach(([id, nome, faz, insta, foto], i) => {
         <span class="face frente"><span class="topo"><img src="img/logo.svg" alt=""><em>Equipe</em></span>
           <span class="retrato"><img src="${foto}" alt="" loading="lazy" draggable="false"></span>
           <span class="quem"><b class="${cls}">${n}</b>${faz}<small>@${insta}</small></span></span>
-        <span class="face verso"><b class="${cls}">${n}</b><img class="boneco" src="d/${id}_sel.webp?v=13" alt="" loading="lazy" draggable="false"></span>
+        <span class="face verso"><b class="${cls}">${n}</b><img class="boneco" src="d/${id}_sel.webp?v=14" alt="" loading="lazy" draggable="false"></span>
       </button>
       <a class="insta" href="https://www.instagram.com/${insta}/" target="_blank" rel="noopener" aria-label="Instagram de ${nome}">Ver no Instagram ↗</a>
     </div></div>`;
@@ -459,3 +459,49 @@ function quadro(agora) {
   requestAnimationFrame(quadro);
 }
 requestAnimationFrame(quadro);
+
+// ---------- a equipe junta no fim ----------
+// vídeo com a cor em cima e o recorte embaixo; toca uma vez por visita e para na foto
+{
+  const fim = $('#fim'), turma = $('.fotofinal'), cv = turma.querySelector('canvas'), g = cv.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true });
+  let v = null, naTela = false, bateu = false, quadro = 0;
+  if (g) {
+    const sh = (t, src) => { const s = g.createShader(t); g.shaderSource(s, src); g.compileShader(s); return s; };
+    const pr = g.createProgram();
+    g.attachShader(pr, sh(g.VERTEX_SHADER, 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+    g.attachShader(pr, sh(g.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D t;varying vec2 u;void main(){float y=clamp(u.y,.003,.997)*.5;vec3 c=texture2D(t,vec2(u.x,y)).rgb;float a=texture2D(t,vec2(u.x,y+.5)).r;a=smoothstep(.04,.97,a);gl_FragColor=vec4(min(c,vec3(a)),a);}'));
+    g.linkProgram(pr); g.useProgram(pr);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+    g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+    g.bindTexture(g.TEXTURE_2D, g.createTexture());
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+  }
+  const foto = () => { turma.classList.add('parada'); cancelAnimationFrame(quadro); v?.pause(); };
+  const pinta = () => {
+    if (v.readyState >= 2) { g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, v); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
+    if (!bateu && v.currentTime > 6.7) { bateu = true; fim.classList.add('flash'); }
+    if (!v.ended && !v.paused) quadro = requestAnimationFrame(pinta);
+  };
+  const carrega = () => {
+    if (v || !g || mov.calmo) return;
+    v = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; v.src = 'd/turma.mp4?v=14';
+    v.onplaying = () => { cancelAnimationFrame(quadro); pinta(); }; v.onended = pinta; v.onerror = foto;
+  };
+  const cena = () => {
+    if (!g || mov.calmo) return foto();
+    carrega(); bateu = false; fim.classList.remove('flash'); turma.classList.remove('parada');
+    g.clear(g.COLOR_BUFFER_BIT); v.currentTime = 0; v.play().catch(e => { if (e.name !== 'AbortError') foto(); });
+  };
+  turma.onclick = cena;
+  addEventListener('movimento', () => { if (mov.calmo) foto(); else if (naTela) cena(); });
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { carrega(); if (v) o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(fim);
+  new IntersectionObserver(es => {
+    const r = es[es.length - 1].intersectionRatio;
+    if (r > .6 && !naTela) { naTela = true; cena(); }
+    else if (!r && naTela) { naTela = false; v?.pause(); }
+  }, { threshold: [0, .6] }).observe(turma);
+  if (g && !mov.calmo) turma.classList.remove('parada');
+}
