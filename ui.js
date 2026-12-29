@@ -126,7 +126,7 @@ const paraTrecho = () => { som.pause(); window.tocando = false; anel.style.strok
 window.tocaTrecho = () => {
   const l = LANCAMENTOS[disco]; if (!l?.trecho) return;
   if (window.tocando) { paraTrecho(); return rotuloTrecho(); }
-  const url = `a/${l.trecho}.m4a`;
+  const url = `a/${l.trecho}.mp3`;
   if (!som.src.endsWith(url)) som.src = url;
   som.currentTime = 0; window.tocando = true; rotuloTrecho();
   som.play().catch(e => { if (e.name !== 'AbortError') { paraTrecho(); rotuloTrecho(); } });
