@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&localStorage.frrMovimento!=='1')document.documentElement.classList.add('calmo')}catch(e){}</script>
 <link rel="icon" href="img/frr.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=6">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -53,7 +53,7 @@
     </article>
     <article class="painel p3">
       <span class="fantasma">Development</span>
-      <img src="obj/fone.webp" alt="Celular tocando o lançamento, com a folhinha marcando o Dia D">
+      <img src="obj/caixa.webp" alt="Caixa da FRR aberta, com a capa, a foto e o plano do lançamento saindo de dentro">
       <div class="txt"><h2>Front Row Development</h2><p>O planejamento de lançamento do seu single, do conceito ao dia da estreia.</p>
         <a class="pilula" data-zap="Oi! Quero saber do Front Row Development.">Planejar meu single</a></div>
     </article>
@@ -104,9 +104,8 @@
 
 <section id="casa">
   <div class="fixo">
-    <video src="v/casa.mp4" poster="v/casa.jpg" muted loop playsinline preload="none"></video>
-    <div class="clareia"></div>
-    <div class="mascara"><h2>Dentro<br>da casa</h2></div>
+    <canvas id="janela" aria-hidden="true"></canvas>
+    <h2 class="so-leitor">Dentro da casa</h2>
     <div class="fala"><p>Estúdio próprio, numa casa, com produtor do lado.</p></div>
   </div>
 </section>
@@ -176,7 +175,7 @@
 </section>
 </main>
 <dialog id="cinema"><video controls playsinline></video><button type="button" aria-label="Fechar vídeo">✕</button></dialog>
-<script type="module" src="ui.js"></script>
-<script type="module" src="cena3d.js"></script>
+<script type="module" src="ui.js?v=6"></script>
+<script type="module" src="cena3d.js?v=6"></script>
 </body>
 </html>

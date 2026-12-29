@@ -99,6 +99,9 @@ h1 .l:nth-child(2) i{animation-delay:.14s}
 .carta:hover,.carta.virada{rotate:0deg}
 .carta button{position:absolute;inset:0;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.2,.4,1)}
 .carta.virada button{transform:rotateY(180deg)}
+/* no meio do giro um lado some e o outro aparece: não depende do navegador esconder as costas do cartão */
+.frente{visibility:visible;transition:visibility 0s .115s}.verso{visibility:hidden;transition:visibility 0s .115s}
+.virada .frente{visibility:hidden}.virada .verso{visibility:visible}
 .face{position:absolute;inset:0;display:block;border-radius:24px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--cafe);text-align:left}
 .frente img{display:block;width:100%;height:100%;object-fit:cover;transition:scale .8s cubic-bezier(.2,.8,.2,1)}
 .carta:hover .frente img{scale:1.06}
@@ -142,11 +145,8 @@ canvas.gira{opacity:0}
 
 /* ---------- dentro da casa ---------- */
 #casa{height:270vh;padding:0}
-#casa video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.clareia{position:absolute;inset:0;background:#b4512c;mix-blend-mode:screen}
-/* fundo preto com letra branca multiplicando o vídeo: o vídeo aparece dentro das letras */
-.mascara{position:absolute;inset:-1px;background:#000;mix-blend-mode:multiply;display:grid;place-items:center;overflow:hidden}
-.mascara h2{color:#fff;font-size:min(23vw,45vh);line-height:.94;text-align:center;will-change:transform}
+#janela{position:absolute;inset:0;width:100%;height:100%}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .fala{position:absolute;inset:auto 0 0;padding:34vh var(--pad) 9vh;background:linear-gradient(transparent,rgba(0,0,0,.86));opacity:0}
 .fala p{font:400 clamp(30px,4.4vw,70px)/1.06 Anton,Impact,sans-serif;text-transform:uppercase;max-width:13em}
 #fita{padding-left:0;padding-right:0}
@@ -258,7 +258,6 @@ footer a:hover{color:var(--ink)}
   .qual h3{max-width:none}
   .setas{left:0;right:0;justify-content:center;bottom:22px}
   #casa{height:230vh}
-  .mascara h2{font-size:31vw}
   .cena,.cena.deitada{aspect-ratio:auto;height:104vw;width:62vw}.cena.deitada{width:82vw}
   .filtros{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:8px;margin-top:28px}.filtros button{flex:none;font-size:15px;padding:12px 16px}
   .rolo{margin-top:22px}

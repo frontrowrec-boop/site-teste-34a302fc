@@ -1,4 +1,4 @@
-import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS } from './dados.js';
+import { mov, ZAP, LANCAMENTOS, ARTISTAS, VIDEOS, TIPOS } from './dados.js?v=6';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // quem desligou animações no aparelho vê a versão parada, com um botão para ligar
 const liga = $('#liga'), rotulo = () => {
@@ -186,7 +186,7 @@ cinema.addEventListener('click', e => { if (e.target !== tv) cinema.close(); });
 const toca = new IntersectionObserver(es => es.forEach(e => {
   e.isIntersecting && !mov.calmo ? e.target.play().catch(() => {}) : e.target.pause();
 }), { rootMargin: '80px' });
-const olha = () => $$('video[preload="none"]').forEach(v => { toca.unobserve(v); toca.observe(v); });
+const olha = () => $$('video[preload="none"]:not(.fora)').forEach(v => { toca.unobserve(v); toca.observe(v); });
 olha(); addEventListener('movimento', olha);
 const entra = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); entra.unobserve(e.target); } }), { threshold: .25 });
 $$('.carta,.tit,.pacote,.tocar').forEach(c => entra.observe(c));
@@ -221,9 +221,55 @@ const frase = $('[data-acende]');
 frase.innerHTML = frase.textContent.trim().split(' ').map(p => `<span>${p}</span>`).join(' ');
 const palavras = [...frase.children];
 
+// ---------- dentro da casa: o filme passa dentro das letras ----------
+// tudo desenhado num canvas só: no iPhone, vídeo debaixo de efeito de mistura congela no primeiro quadro
+const jan = $('#janela'), jc = jan.getContext('2d'), furo = document.createElement('canvas'), fc = furo.getContext('2d');
+const casaFilme = document.createElement('video'), casaFoto = new Image();
+casaFilme.muted = casaFilme.loop = casaFilme.playsInline = true; casaFilme.preload = 'none';
+casaFilme.setAttribute('muted', ''); casaFilme.setAttribute('playsinline', ''); casaFilme.className = 'fora';
+let emPe = null, casaToca = false, casaTravou = false;
+const casaTrocou = () => {
+  const v = innerHeight > innerWidth; if (v === emPe) return;
+  emPe = v; casaFoto.src = `v/casa${v ? '_v' : ''}.jpg?v=6`; casaFilme.src = `v/casa${v ? '_v' : ''}.mp4?v=6`;
+  if (casaToca) tocaCasa();
+};
+const tocaCasa = () => { casaToca = true; casaFilme.play().then(() => casaTravou = false, () => { if (!casaToca) return; casaTravou = true; if (casaFilme.preload !== 'auto') { casaFilme.preload = 'auto'; if (!casaFilme.readyState) casaFilme.load(); } }); };
+document.body.append(casaFilme); casaTrocou(); addEventListener('resize', casaTrocou);
+new IntersectionObserver(es => { es[0].isIntersecting && !mov.calmo ? tocaCasa() : (casaToca = false, casaFilme.pause()); }, { rootMargin: '60% 0px' }).observe($('#casa'));
+addEventListener('movimento', () => mov.calmo ? casaFilme.pause() : tocaCasa());
+document.fonts.load('80px Anton', 'DENTRO DA CASA');
+function janela(p) {
+  const L = innerWidth, A = jan.clientHeight, d = Math.min(devicePixelRatio || 1, L < 800 ? 1.5 : 1.25), W = Math.round(L * d), H = Math.round(A * d);
+  if (jan.width !== W || jan.height !== H) { jan.width = furo.width = W; jan.height = furo.height = H; }
+  // economia de bateria pode proibir o vídeo de tocar sozinho: aí ele anda junto com o dedo
+  if (casaTravou && casaFilme.duration && !casaFilme.seeking) { const t = p * (casaFilme.duration - .1); if (Math.abs(t - casaFilme.currentTime) > .04) casaFilme.currentTime = t; }
+  const f = casaFilme.readyState >= 2 ? casaFilme : casaFoto, fw = f.videoWidth || f.naturalWidth, fh = f.videoHeight || f.naturalHeight;
+  jc.globalAlpha = 1; jc.globalCompositeOperation = 'source-over';
+  const e = fw ? Math.max(W / fw, H / fh) : 1, poe = () => jc.drawImage(f, (W - fw * e) / 2, (H - fh * e) / 2, fw * e, fh * e);
+  if (fw) poe();
+  else { jc.fillStyle = '#a8674a'; jc.fillRect(0, 0, W, H); }
+  const c = 1 - lim((p - .28) / .3);   // luz para as letras lerem bem até em cena escura
+  if (c > 0) { jc.globalCompositeOperation = 'screen'; jc.globalAlpha = c; if (fw) poe(); jc.globalAlpha = c * .3; jc.fillStyle = '#b0705a'; jc.fillRect(0, 0, W, H); }
+  const m = 1 - lim((p - .32) / .28);
+  if (m > 0) {
+    const z = lim((p - .08) / .5), t = (L < 800 ? L * .31 : Math.min(L * .23, A * .45)) * d * (1 + z * z * 1.6);
+    fc.globalCompositeOperation = 'source-over'; fc.fillStyle = '#000'; fc.fillRect(0, 0, W, H);
+    fc.globalCompositeOperation = 'destination-out'; fc.font = `${t}px Anton, Impact, sans-serif`; fc.textAlign = 'center'; fc.textBaseline = 'alphabetic';
+    fc.fillText('DENTRO', W / 2, H / 2 - t * .04); fc.fillText('DA CASA', W / 2, H / 2 + t * .9);
+    jc.globalCompositeOperation = 'source-over'; jc.globalAlpha = m; jc.drawImage(furo, 0, 0);
+  }
+}
+// se o aparelho segurou algum vídeo, o primeiro toque na tela libera
+const solta = () => {
+  if (mov.calmo) return;
+  if (casaToca && casaFilme.paused) tocaCasa();
+  $$('video[preload="none"]').forEach(v => { const r = v.getBoundingClientRect(); if (v.paused && v !== casaFilme && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) v.play().catch(() => {}); });
+};
+['touchend', 'click'].forEach(t => addEventListener(t, solta, { passive: true }));
+
 // ---------- rolagem ----------
 const barra = $('header'), serv = $('#servicos'), paineis = $$('.painel'), conta = [...$('.conta').children];
-const casa = $('#casa'), mascara = $('.mascara'), letreiro = $('.mascara h2'), fala = $('.fala'), clareia = $('.clareia'), eventos = $('#eventos');
+const casa = $('#casa'), fala = $('.fala'), eventos = $('#eventos');
 let ultimo = 0, rolAntes = scrollY;
 function quadro(agora) {
   const h = innerHeight, dt = Math.min(.04, (agora - ultimo) / 1000), rol = scrollY - rolAntes;
@@ -257,10 +303,8 @@ function quadro(agora) {
   // casa: o título é a janela, depois o vídeo toma a tela
   r = casa.getBoundingClientRect();
   if (r.top < h && r.bottom > 0) {
-    const p = lim(-r.top / (r.height - h)), z = lim((p - .08) / .5);
-    letreiro.style.transform = `scale(${1 + z * z * 1.6})`;
-    mascara.style.opacity = 1 - lim((p - .32) / .28);
-    clareia.style.opacity = 1 - lim(p / .4);
+    const p = lim(-r.top / (r.height - h));
+    janela(p);
     fala.style.opacity = lim((p - .6) / .15);
     fala.style.transform = `translateY(${(1 - lim((p - .6) / .2)) * 40}px)`;
   }

@@ -10,13 +10,13 @@ export const LANCAMENTOS = [
   { nome: 'Cacos de Vidro', artista: 'PrinceTheRich', tipo: 'Álbum', capa: 'c/cacos.jpg', cor: '#6d1313', link: 'https://open.spotify.com/album/4en7n2OsuTpTIOw0pNet3R' },
   { nome: 'Olha pra Cara do Tralha', artista: 'MC Visolli', tipo: 'Single', capa: 'c/tralha.jpg', cor: '#40288c', link: 'https://hypeddit.com/q1hg27' },
   { nome: 'Ninguém Morre Me Devendo', artista: 'PrinceTheRich', tipo: 'Single', capa: 'c/nmmd.jpg', cor: '#7c1a10', link: 'https://hypeddit.com/52x8lk' },
-  { nome: 'Parte do Processo', artista: 'Enio', tipo: 'Single', capa: 'c/processo.jpg', cor: '#8d5a20', link: 'https://open.spotify.com/track/5zwtCRFoT5t0LQi2fif35M' },
-  { nome: 'Parcela de Culpa', artista: 'Enio', tipo: 'Single', capa: 'c/culpa.jpg', cor: '#5c5753', link: 'https://open.spotify.com/track/2EEVoOF9qfTDPmVnDHfcnE' },
+  { nome: 'Parte do Processo', artista: 'ENIOCARLOZ', tipo: 'Single', capa: 'c/processo.jpg', cor: '#8d5a20', link: 'https://open.spotify.com/track/5zwtCRFoT5t0LQi2fif35M' },
+  { nome: 'Parcela de Culpa', artista: 'ENIOCARLOZ', tipo: 'Single', capa: 'c/culpa.jpg', cor: '#5c5753', link: 'https://open.spotify.com/track/2EEVoOF9qfTDPmVnDHfcnE' },
 ];
 
 // [id, nome, papel, inclinação]
 export const ARTISTAS = [
-  ['enio', 'Enio', 'Artista da casa', -3],
+  ['enio', 'ENIOCARLOZ', 'Artista da casa', -3],
   ['torres', 'Torres', 'Catedral', 2],
   ['prince', 'PrinceTheRich', 'Cacos de Vidro', -2],
   ['lipeh', 'MC Lipeh', 'Front Camp #1', 3],
